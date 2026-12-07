@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tim Sergelstam</title>
+  <meta name="description" content="Personal website of Tim Sergelstam — developer and game maker.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="games.html">games</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="hero-greeting">// hello, I'm</p>
+      <h1>Tim Sergelstam</h1>
+      <p class="hero-tagline">Developer &amp; game maker.</p>
+      <p class="hero-text">
+        I build small projects to learn and have fun — from 1v1 Tetris in C to mobile
+        memory-training games. This site is where I collect the things I make.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="games.html">see my games</a>
+        <a class="btn" href="https://github.com/ChimerA1337" target="_blank" rel="noopener">github</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Tim Sergelstam</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

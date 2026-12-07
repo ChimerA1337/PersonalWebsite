@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games — Tim Sergelstam</title>
+  <meta name="description" content="Video game projects by Tim Sergelstam.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="games.html" class="active">games</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>games</h1>
+    <p class="page-intro">Video game projects I've worked on. More coming soon.</p>
+
+    <section class="game-grid">
+      <article class="game-card">
+        <h2>1v1 Tetris</h2>
+        <p>
+          Competitive 1v1 Tetris written in C using the raylib library, with networking
+          via ENET. Follows guideline Tetris rules: SRS rotation system and guideline
+          tetromino colors. Planned: characters with unique powers and abilities.
+        </p>
+        <p class="game-tags"><span>C</span><span>raylib</span><span>ENET</span></p>
+        <a class="btn" href="https://github.com/ChimerA1337/1v1-Tetris-Game-in-raylib" target="_blank" rel="noopener">view on github</a>
+      </article>
+
+      <article class="game-card">
+        <h2>N-Back Trainer</h2>
+        <p>
+          N-back memory training app built with React Native, Expo and TypeScript.
+          Visual, auditory and dual modes, customizable difficulty, persistent settings
+          and local SQLite score history — with responsive phone and tablet layouts.
+        </p>
+        <p class="game-tags"><span>React Native</span><span>Expo</span><span>TypeScript</span></p>
+        <a class="btn" href="https://github.com/ChimerA1337/N-Back-Game" target="_blank" rel="noopener">view on github</a>
+      </article>
+
+      <article class="game-card">
+        <h2>Stardew Animation Cancel</h2>
+        <p>
+          A small script that executes animation cancels in Stardew Valley using pynput.
+          Works on Windows, macOS and X11 Linux.
+        </p>
+        <p class="game-tags"><span>Python</span><span>pynput</span></p>
+        <a class="btn" href="https://github.com/ChimerA1337/Stardew-Valley-Animation-Cancel-Script" target="_blank" rel="noopener">view on github</a>
+      </article>
+
+      <article class="game-card game-card-empty">
+        <h2>more soon</h2>
+        <p>Future game projects will show up here.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Tim Sergelstam</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

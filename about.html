@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Tim Sergelstam</title>
+  <meta name="description" content="About Tim Sergelstam — developer and game maker.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html" class="active">about</a></li>
+        <li><a href="games.html">games</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>about</h1>
+
+    <section class="card">
+      <h2>// who I am</h2>
+      <p>
+        I'm Tim, a developer who enjoys building things that are fun to use.
+        Lately that has meant video game projects — small, experimental games where
+        I get to play with graphics, networking and game logic.
+      </p>
+      <p>
+        This is a placeholder bio — replace this text with your own story:
+        what you study or work with, what you're into, and what you're working on next.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>// currently into</h2>
+      <ul class="plain-list">
+        <li>Game development (C, raylib, React Native)</li>
+        <li>Web development (HTML, CSS, JavaScript, TypeScript)</li>
+        <li>Desktop apps (Rust, Tauri)</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>// find me</h2>
+      <ul class="plain-list">
+        <li><a href="https://github.com/ChimerA1337" target="_blank" rel="noopener">github.com/ChimerA1337</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Tim Sergelstam</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
