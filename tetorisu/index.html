@@ -4,18 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>tetorisu — play in browser — Tim Sergelstam</title>
-  <meta name="description" content="1v1 Tetris (tetorisu) playable in your browser. Host a lobby, share the code, play P2P.">
+  <meta name="description" content="1v1 Tetris (tetorisu) playable in your browser. Host a lobby in-game, share the 4-letter code, play over WebRTC.">
   <link rel="stylesheet" href="../style.css">
   <style>
     html, body { height: 100%; overflow: hidden; }
     body { display: flex; flex-direction: column; }
     main.page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
     .tetorisu-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; flex: 1 1 auto; min-height: 0; }
-    #lobbyBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
-    #lobbyBar input, #lobbyBar button { font-family: inherit; font-size: 15px; padding: 6px 10px; }
-    #lobbyBar button { cursor: pointer; }
-    #code { color: #6f6; font-size: 22px; letter-spacing: 6px; font-weight: bold; }
-    #peers { opacity: 0.8; }
     #status { min-height: 18px; font-size: 13px; opacity: 0.7; }
     #gameArea { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; width: 100%; }
     #canvasHolder { width: 1600px; height: 900px; transform-origin: center center; flex: 0 0 auto; }
@@ -35,7 +30,7 @@
   </header>
   <main class="page">
     <h1>tetorisu</h1>
-    <p class="page-intro">1v1 Tetris in your browser. Host a lobby and share the code, or join with a code. Peer-to-peer via WebRTC.</p>
+    <p class="page-intro">1v1 Tetris in your browser. Open Play Online in the game, host a lobby to get a 4-letter code, or join with a friend's code. Peer-to-peer via WebRTC.</p>
     <div class="tetorisu-wrap">
             <div id="status">loading game...</div>
       <div id="gameArea"><div id="canvasHolder"><canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1" width="1600" height="900"></canvas></div></div>
@@ -47,11 +42,10 @@
   <script>
   (function () {
     const inbox = [];
-    let room = null, sendData = null, peers = new Set();
+    let room = null, sendData = null, peerCount = 0;
     const statusEl = document.getElementById('status');
-    const peersEl = document.getElementById('peers');
-    function setStatus(t) { statusEl.textContent = t; }
-    function refreshPeers() { peersEl.textContent = 'peers: ' + (peers.size + 1); }
+    let baseStatus = '';
+    function setStatus(t) { baseStatus = t; statusEl.textContent = t + (peerCount > 0 ? ' — peers: ' + (peerCount + 1) : ''); }
     const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     function makeCode() {
       let c = '';
@@ -81,8 +75,8 @@
       const [send, get] = room.makeAction('data');
       sendData = send;
       get((data, peerId) => { inbox.push(new Uint8Array(data)); });
-      room.onPeerJoin(id => { peers.add(id); refreshPeers(); });
-      room.onPeerLeave(id => { peers.delete(id); refreshPeers(); });
+      room.onPeerJoin(id => { peerCount++; setStatus(baseStatus); });
+      room.onPeerLeave(id => { peerCount = Math.max(0, peerCount - 1); setStatus(baseStatus); });
     }
     document.addEventListener('keydown', function (e) {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
