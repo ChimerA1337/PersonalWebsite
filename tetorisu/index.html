@@ -1,95 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>tetorisu — play in browser — Tim Sergelstam</title>
-  <meta name="description" content="1v1 Tetris (tetorisu) playable in your browser. Host a lobby in-game, share the 4-letter code, play over WebRTC.">
-  <link rel="stylesheet" href="../style.css">
-  <style>
-    html, body { height: 100%; overflow: hidden; }
-    body { display: flex; flex-direction: column; }
-    main.page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-    .tetorisu-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; flex: 1 1 auto; min-height: 0; }
-    #status { min-height: 18px; font-size: 13px; opacity: 0.7; }
-    #gameArea { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; width: 100%; }
-    #canvasHolder { width: 1600px; height: 900px; transform-origin: center center; flex: 0 0 auto; }
-    canvas { border: 1px solid #333; display: block; background: #0a0a14; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=./out/tetorisu.html">
+<title>tetorisu</title>
 </head>
 <body>
-  <header class="site-header">
-    <nav class="nav">
-      <a class="nav-brand" href="../index.html">timsergelstam<span class="accent">.dev</span></a>
-      <ul class="nav-links">
-        <li><a href="../index.html">home</a></li>
-        <li><a href="../about.html">about</a></li>
-        <li><a href="../games.html">games</a></li>
-      </ul>
-    </nav>
-  </header>
-  <main class="page">
-    <h1>tetorisu</h1>
-    <p class="page-intro">1v1 Tetris in your browser. Open Play Online in the game, host a lobby to get a 4-letter code, or join with a friend's code. Peer-to-peer via WebRTC.</p>
-    <div class="tetorisu-wrap">
-            <div id="status">loading game...</div>
-      <div id="gameArea"><div id="canvasHolder"><canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1" width="1600" height="900"></canvas></div></div>
-    </div>
-  </main>
-  <footer class="site-footer"><p>© <span id="year"></span> Tim Sergelstam</p></footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-  <script src="./out/trystero-torrent.min.js"></script>
-  <script>
-  (function () {
-    const inbox = [];
-    let room = null, sendData = null, peerCount = 0;
-    const statusEl = document.getElementById('status');
-    let baseStatus = '';
-    function setStatus(t) { baseStatus = t; statusEl.textContent = t + (peerCount > 0 ? ' — peers: ' + (peerCount + 1) : ''); }
-    const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    function makeCode() {
-      let c = '';
-      for (let i = 0; i < 4; i++) c += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
-      return c;
-    }
-    window.tetorisuNet = {
-      init: function () { setStatus('net ready'); },
-      host: function (roomId) {
-        const code = (roomId && roomId.length === 4) ? roomId.toUpperCase() : makeCode();
-        room = trystero.joinRoom({ appId: 'tetorisu-v1' }, 'tetorisu-' + code);
-        wire();
-        setStatus('hosting lobby ' + code + ' — share this code');
-      },
-      join: function (roomId) {
-        const code = (roomId || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-        if (code.length !== 4) { setStatus('enter a 4-letter code'); return; }
-        room = trystero.joinRoom({ appId: 'tetorisu-v1' }, 'tetorisu-' + code);
-        wire();
-        setStatus('joined lobby ' + code);
-      },
-      leave: function () { if (room) room.leave(); room = null; },
-      send: function (bytes, reliable) { if (sendData) sendData(bytes); },
-      recv: function () { return inbox.length ? inbox.shift() : null; }
-    };
-    function wire() {
-      const [send, get] = room.makeAction('data');
-      sendData = send;
-      get((data, peerId) => { inbox.push(new Uint8Array(data)); });
-      room.onPeerJoin(id => { peerCount++; setStatus(baseStatus); });
-      room.onPeerLeave(id => { peerCount = Math.max(0, peerCount - 1); setStatus(baseStatus); });
-    }
-    document.addEventListener('keydown', function (e) {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
-    });
-    function fitCanvas() {
-      const scale = Math.min(document.getElementById('gameArea').clientWidth / 1600, document.getElementById('gameArea').clientHeight / 900, 1);
-      document.getElementById('canvasHolder').style.transform = 'scale(' + scale + ')';
-    }
-    window.addEventListener('resize', fitCanvas);
-    fitCanvas();
-  })();
-  </script>
-  <script>var Module = { canvas: document.getElementById('canvas'), locateFile: function (p) { return './out/' + p; } };</script>
-  <script src="./out/tetorisu.js"></script>
+<p><a href="./out/tetorisu.html">play tetorisu</a></p>
 </body>
 </html>
