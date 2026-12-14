@@ -7,13 +7,19 @@
   <meta name="description" content="1v1 Tetris (tetorisu) playable in your browser. Host a lobby, share the code, play P2P.">
   <link rel="stylesheet" href="../style.css">
   <style>
-    .tetorisu-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; }
-    #lobbyBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    html, body { height: 100%; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    main.page { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+    .tetorisu-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; flex: 1 1 auto; min-height: 0; }
+    #lobbyBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
     #lobbyBar input, #lobbyBar button { font-family: inherit; font-size: 15px; padding: 6px 10px; }
     #lobbyBar button { cursor: pointer; }
+    #code { color: #6f6; font-size: 22px; letter-spacing: 6px; font-weight: bold; }
     #peers { opacity: 0.8; }
     #status { min-height: 18px; font-size: 13px; opacity: 0.7; }
-    canvas { border: 1px solid #333; max-width: 100%; height: auto; background: #0a0a14; }
+    #gameArea { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; width: 100%; }
+    #canvasHolder { width: 1600px; height: 900px; transform-origin: center center; flex: 0 0 auto; }
+    canvas { border: 1px solid #333; display: block; background: #0a0a14; }
   </style>
 </head>
 <body>
@@ -32,14 +38,14 @@
     <p class="page-intro">1v1 Tetris in your browser. Host a lobby and share the code, or join with a code. Peer-to-peer via WebRTC.</p>
     <div class="tetorisu-wrap">
       <div id="lobbyBar">
-        <span>lobby code:</span>
-        <input id="roomInput" placeholder="e.g. my-lobby" size="14">
         <button id="hostBtn" class="btn btn-primary">host lobby</button>
+        <span id="code"></span>
+        <input id="roomInput" placeholder="4-letter code" size="6" maxlength="4">
         <button id="joinBtn" class="btn">join lobby</button>
         <span id="peers"></span>
       </div>
       <div id="status">loading game...</div>
-      <canvas id="canvas" oncontextmenu="event.preventDefault()" width="1600" height="900"></canvas>
+      <div id="gameArea"><div id="canvasHolder"><canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1" width="1600" height="900"></canvas></div></div>
     </div>
   </main>
   <footer class="site-footer"><p>© <span id="year"></span> Tim Sergelstam</p></footer>
@@ -53,17 +59,27 @@
     const peersEl = document.getElementById('peers');
     function setStatus(t) { statusEl.textContent = t; }
     function refreshPeers() { peersEl.textContent = 'peers: ' + (peers.size + 1); }
+    const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    function makeCode() {
+      let c = '';
+      for (let i = 0; i < 4; i++) c += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+      return c;
+    }
     window.tetorisuNet = {
       init: function () { setStatus('net ready'); },
       host: function (roomId) {
-        room = trystero.joinRoom({ appId: 'tetorisu-v1' }, roomId || 'lobby');
+        const code = (roomId && roomId.length === 4) ? roomId.toUpperCase() : makeCode();
+        room = trystero.joinRoom({ appId: 'tetorisu-v1' }, 'tetorisu-' + code);
         wire();
-        setStatus('hosting lobby "' + (roomId || 'lobby') + '" — share the code');
+        document.getElementById('code').textContent = code;
+        setStatus('hosting lobby ' + code + ' — share this code');
       },
       join: function (roomId) {
-        room = trystero.joinRoom({ appId: 'tetorisu-v1' }, roomId || 'lobby');
+        const code = (roomId || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        if (code.length !== 4) { setStatus('enter a 4-letter code'); return; }
+        room = trystero.joinRoom({ appId: 'tetorisu-v1' }, 'tetorisu-' + code);
         wire();
-        setStatus('joined lobby "' + (roomId || 'lobby') + '"');
+        setStatus('joined lobby ' + code);
       },
       leave: function () { if (room) room.leave(); room = null; },
       send: function (bytes, reliable) { if (sendData) sendData(bytes); },
@@ -76,8 +92,17 @@
       room.onPeerJoin(id => { peers.add(id); refreshPeers(); });
       room.onPeerLeave(id => { peers.delete(id); refreshPeers(); });
     }
-    document.getElementById('hostBtn').onclick = () => window.tetorisuNet.host(document.getElementById('roomInput').value);
+    document.getElementById('hostBtn').onclick = () => window.tetorisuNet.host('');
     document.getElementById('joinBtn').onclick = () => window.tetorisuNet.join(document.getElementById('roomInput').value);
+    document.addEventListener('keydown', function (e) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
+    });
+    function fitCanvas() {
+      const scale = Math.min(document.getElementById('gameArea').clientWidth / 1600, document.getElementById('gameArea').clientHeight / 900, 1);
+      document.getElementById('canvasHolder').style.transform = 'scale(' + scale + ')';
+    }
+    window.addEventListener('resize', fitCanvas);
+    fitCanvas();
   })();
   </script>
   <script>var Module = { canvas: document.getElementById('canvas'), locateFile: function (p) { return './out/' + p; } };</script>
