@@ -47,8 +47,8 @@ Every change must keep ALL of these true. Each is mechanically checkable.
   character select (Jiawei/Lisa) + double-ready starts the match on both sides
   (MSG_START lockstep, MSG_INPUT unreliable, MSG_STATE ~60 Hz, MSG_SNAPSHOT
   ~1 s with FNV-1a checksum); line sends arrive as a `linesSent` delta in
-  StateUpdate and land as garbage within the 5 s garbage interval. Native keeps
-  the ENet IP host/join path; the web build must not use ENet.
+  StateUpdate and land as garbage within the 3 s garbage interval (W-87; was 5 s).
+  Native keeps the ENet IP host/join path; the web build must not use ENet.
 - **HR-6 — Controls menu shows correct key names in the browser build.**
   `GetKeyName()` returns "" for letter/digit keys under wasm, so all binding
   labels must go through `keyDisplayName()` (`src/view/menu.c`), which maps them
@@ -65,8 +65,10 @@ Every change must keep ALL of these true. Each is mechanically checkable.
   build contains no ENet sockets, no direct filesystem writes, no threads or
   subprocesses; native-only code stays behind `WEB_BUILD` guards and the
   `emcc` compile is warning-free.
-- **HR-9 — Size budget.** `tetorisu.wasm` ≤ 1 MB and js+wasm+data ≤ 2 MB total
-  (current shipped bundle: 437 KB wasm, 160 KB js, 662 KB data ≈ 1.26 MB).
+- **HR-9 — Size budget.** `tetorisu.wasm` ≤ 1 MB (current shipped bundle: 459 KB
+  wasm, 164 KB js, ~13 MB data). The js+wasm+data ≤ 2 MB total budget is
+  **currently exceeded by the data bundle** — it grew when music shipped in W-82;
+  reviewing/shrinking that budget is a follow-up, not a silent pass.
 - **HR-10 — The shared code keeps passing the native regression gate.**
   `bash test.bash` (unit suite + ASan/LSan pass; 17582 checks today) and
   `ctest` stay green — the wasm build shares all model/view code, so this is
@@ -78,8 +80,9 @@ Every change must keep ALL of these true. Each is mechanically checkable.
   `tools/setup.*`, the `release.yml` zips): supported if free, never
   required.
 - ENet IP-based hosting polish on native (the web build uses lobby codes only).
-- New characters, abilities, LLM bot, or graphics features beyond the current
-  presets (Minimal / Low / Medium / High / Custom).
+- New characters, abilities, or graphics features beyond the current
+  presets (Minimal / Low / Medium / High / Custom). (The LLM bot was removed in
+  W-21 — the bot is always the local heuristic.)
 
 ## 4. How to verify
 
@@ -102,10 +105,30 @@ cd ../PersonalWebsite && python3 -m http.server 8000
 #   - Settings -> Controls: key names Z/X/V/C etc. are shown
 ```
 
+## 4b. Deploying & assets
+
+- **Deploy = push.** Commit on `vibe/personal-site-be8551` and push; Cloudflare
+  Pages rebuilds and deploys automatically (verify at https://timsergelstam.dev/,
+  hard-refresh — CDN cache can lag a few seconds). No FTP/control panel.
+- **Game bundle refresh:** `bash web/build-wasm.sh` in the game repo, then
+  `cp out/* ../PersonalWebsite/tetorisu/out/` and commit here.
+- **Pages on this site:** `leaderboard.html` (tetorisu top-20 ELO, live from
+  Supabase PostgREST `profiles?order=elo.desc&limit=20`, public publishable key
+  only) is linked from the nav on all pages and from the tetorisu card.
+- **Art pipeline:** generated art lands in `ProjectSpace/assets/gen/`; run
+  `LLMTetris/tools/import_art.py` to post-process portraits into the game's
+  `data/art/portraits/` (512x768, <=256 KB, metadata stripped) and mirror them
+  into `PersonalWebsite/assets/portraits/`. Prompt library + palette:
+  `../ART_STYLE_GUIDE.md` (ProjectSpace root), direction enforced by the
+  `art-direction` skill.
+
 ## 5. Non-goals
 
 - Not a touch/mobile game; a keyboard is required.
-- No server component: online play is P2P WebRTC via Trystero's public
-  trackers, rooms named `tetorisu-<CODE>`. No accounts, no leaderboards.
+- Online play is P2P WebRTC via Trystero's public trackers, rooms named
+  `tetorisu-<CODE>`. Accounts + ELO do exist now (Supabase, W-79/W-83/W-88:
+  email+password or guest; ELO is client-trusted/rudimentary — see the NOTE in
+  `LLMTetris/tools/supabase_schema.sql`), and the public top-20 leaderboard is
+  served from this site at `/leaderboard.html` (PostgREST, publishable key only).
 - No persistence beyond `localStorage` (web) / `data/settings.txt` (native).
 - Native binary size, installers and release packaging are not goals.
