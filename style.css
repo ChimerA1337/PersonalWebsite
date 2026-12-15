@@ -2,14 +2,22 @@
   --bg: #0d1117;
   --surface: #161b22;
   --border: #30363d;
+  --border-strong: #484f58;
   --text: #e6edf3;
   --muted: #8b949e;
-  --accent: #7ee787;
+  --accent: #7ee787;   /* primary: green */
+  --accent-2: #79c0ff; /* secondary: blue (home / about) */
+  --accent-3: #d2a8ff; /* tertiary: purple (games / featured) */
+  --accent-glow: rgba(126, 231, 135, 0.35);
   --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -24,6 +32,24 @@ body {
   line-height: 1.6;
 }
 
+/* subtle terminal backdrop: faint grid + soft green glow at the top */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(126, 231, 135, 0.08), transparent 70%),
+    linear-gradient(rgba(230, 237, 243, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(230, 237, 243, 0.03) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+}
+
+::selection {
+  background: rgba(126, 231, 135, 0.25);
+}
+
 a {
   color: var(--accent);
   text-decoration: none;
@@ -33,25 +59,44 @@ a:hover {
   text-decoration: underline;
 }
 
+a:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- header / nav ---------- */
+
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: rgba(22, 27, 34, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .nav {
   max-width: 960px;
   margin: 0 auto;
-  padding: 1rem 1.5rem;
+  padding: 0.9rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.5rem 1rem;
 }
 
 .nav-brand {
   color: var(--text);
   font-weight: 700;
+}
+
+.nav-brand:hover {
+  color: var(--text);
+  text-decoration: none;
 }
 
 .accent {
@@ -61,41 +106,75 @@ a:hover {
 .nav-links {
   list-style: none;
   display: flex;
-  gap: 1.25rem;
+  align-items: center;
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
 }
 
 .nav-links a {
+  position: relative;
   color: var(--muted);
+  padding: 0.15rem 0;
+  transition: color 0.15s ease;
 }
 
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--accent);
+.nav-links a:hover {
+  color: var(--text);
   text-decoration: none;
 }
+
+.nav-links a.active {
+  color: var(--accent);
+}
+
+.nav-links a.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ---------- layout ---------- */
 
 main {
   flex: 1;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
+  padding: 3rem 1.5rem 4rem;
 }
 
+/* ---------- hero (home) ---------- */
+
 .hero {
-  padding: 4rem 0 2rem;
+  padding: 4.5rem 0 2rem;
 }
 
 .hero-greeting {
-  color: var(--accent);
-  margin: 0 0 0.5rem;
+  color: var(--accent-2);
+  margin: 0 0 0.75rem;
 }
 
 .hero h1 {
   font-size: clamp(2.25rem, 6vw, 3.5rem);
+  letter-spacing: -0.02em;
   margin: 0 0 0.5rem;
+}
+
+.hero h1::after {
+  content: "▊";
+  color: var(--accent);
+  margin-left: 0.15em;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
 }
 
 .hero-tagline {
@@ -113,8 +192,10 @@ main {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 2rem;
+  margin-top: 2.25rem;
 }
+
+/* ---------- buttons ---------- */
 
 .btn {
   display: inline-block;
@@ -123,13 +204,15 @@ main {
   border-radius: 6px;
   color: var(--text);
   background: var(--surface);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease,
+              background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn:hover {
   border-color: var(--accent);
   color: var(--accent);
   text-decoration: none;
+  transform: translateY(-1px);
 }
 
 .btn-primary {
@@ -141,29 +224,70 @@ main {
 
 .btn-primary:hover {
   color: #0d1117;
-  opacity: 0.85;
+  border-color: var(--accent);
+  box-shadow: 0 0 16px var(--accent-glow);
 }
 
+.btn-lg {
+  padding: 0.8rem 1.6rem;
+  font-size: 1rem;
+}
+
+/* ---------- inner pages ---------- */
+
 .page h1 {
-  margin-top: 1rem;
+  margin: 0.5rem 0 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+
+.page h1::before {
+  content: "// ";
+}
+
+.page-about h1::before {
+  color: var(--accent-2);
+}
+
+.page-games h1::before {
+  color: var(--accent-3);
+}
+
+.page-projects h1::before {
+  color: var(--accent-2);
 }
 
 .page-intro {
   color: var(--muted);
+  margin-top: 0;
 }
+
+/* ---------- about cards ---------- */
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  transition: border-color 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card h2 {
   font-size: 1.1rem;
-  color: var(--accent);
-  margin-top: 0;
+  color: var(--accent-2);
+  margin: 0 0 0.75rem;
+}
+
+.card p {
+  margin: 0 0 0.75rem;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
 }
 
 .plain-list {
@@ -178,14 +302,67 @@ main {
 
 .plain-list li::before {
   content: "▸ ";
+  color: var(--accent-2);
+}
+
+/* ---------- projects page: "more on github" section ---------- */
+
+.section-title {
+  margin: 3rem 0 0;
+  font-size: 1.35rem;
+}
+
+.section-title::before {
+  content: "// ";
+  color: var(--accent-3);
+}
+
+.repo-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+
+.repo-list li {
+  padding: 0.4rem 0;
+  color: var(--muted);
+}
+
+.repo-list li::before {
+  content: "▸ ";
+  color: var(--accent-2);
+}
+
+.repo-list a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.repo-list a:hover {
   color: var(--accent);
 }
+
+.github-more {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+/* long words (URLs, repo names) must never overflow a card or list */
+.card p,
+.game-card p,
+.plain-list li,
+.repo-list li,
+.page-intro {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- games grid ---------- */
 
 .game-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.25rem;
-  margin-top: 1.5rem;
+  gap: 1.5rem;
+  margin-top: 2rem;
 }
 
 .game-card {
@@ -196,6 +373,13 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .game-card h2 {
@@ -206,13 +390,63 @@ main {
 .game-card p {
   margin: 0;
   color: var(--muted);
+}
+
+.game-card .game-desc {
   flex: 1;
+}
+
+/* featured tetorisu card: spans full width, gradient border, prominent play button */
+.game-card-featured {
+  grid-column: 1 / -1;
+  gap: 1rem;
+  padding: 2rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg, var(--accent-3), var(--accent) 60%, var(--accent-2)) border-box;
+  box-shadow: 0 0 24px rgba(210, 168, 255, 0.08);
+}
+
+.game-card-featured:hover {
+  border: 1px solid transparent;
+  box-shadow: 0 0 32px rgba(126, 231, 135, 0.15), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.game-card-featured .featured-badge {
+  flex: none;
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--accent-3);
+}
+
+.game-card-featured h2 {
+  font-size: 1.6rem;
+}
+
+.featured-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.game-card-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.game-card-actions .btn {
+  align-self: auto;
 }
 
 .game-tags {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+  flex: none;
 }
 
 .game-tags span {
@@ -220,7 +454,11 @@ main {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.15rem 0.6rem;
-  color: var(--accent);
+  color: var(--accent-3);
+}
+
+.game-card-featured .game-tags span {
+  border-color: rgba(210, 168, 255, 0.4);
 }
 
 .game-card .btn {
@@ -228,25 +466,46 @@ main {
   font-size: 0.85rem;
 }
 
-.game-card-empty {
-  border-style: dashed;
-  justify-content: center;
-}
-
-.game-card-empty h2 {
-  color: var(--muted);
-}
+/* ---------- footer ---------- */
 
 .site-footer {
   border-top: 1px solid var(--border);
-  padding: 1.25rem 1.5rem;
+  padding: 1.5rem;
   text-align: center;
   color: var(--muted);
   font-size: 0.85rem;
 }
 
+/* ---------- responsive ---------- */
+
 @media (max-width: 560px) {
+  main {
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.9rem 1.25rem;
+  }
+
   .hero {
     padding: 2.5rem 0 1rem;
+  }
+
+  .game-card-featured {
+    padding: 1.5rem;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -4,62 +4,41 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Games — Tim Sergelstam</title>
-  <meta name="description" content="Video game projects by Tim Sergelstam.">
+  <meta name="description" content="Games Tim Sergelstam builds for fun.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
-    <nav class="nav">
+    <nav class="nav" aria-label="main">
       <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
       <ul class="nav-links">
         <li><a href="index.html">home</a></li>
         <li><a href="about.html">about</a></li>
-        <li><a href="games.html" class="active">games</a></li>
+        <li aria-current="page"><a href="games.html" class="active">games</a></li>
+        <li><a href="projects.html">projects</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="page">
+  <main class="page page-games">
     <h1>games</h1>
-    <p class="page-intro">Video game projects I've worked on. More coming soon.</p>
+    <p class="page-intro">Games I build for fun. Software projects live on the <a href="projects.html">projects page</a>.</p>
 
-    <section class="game-grid">
-      <article class="game-card">
-        <h2>1v1 Tetris</h2>
-        <p>
+    <section class="game-grid" aria-label="games">
+      <article class="game-card game-card-featured">
+        <p class="featured-badge">★ featured project — playable in your browser</p>
+        <h2>tetorisu <span class="featured-sub">— 1v1 Tetris</span></h2>
+        <p class="game-desc">
           Competitive 1v1 Tetris written in C using the raylib library, with networking
           via ENET. Follows guideline Tetris rules: SRS rotation system and guideline
           tetromino colors. Planned: characters with unique powers and abilities.
+          Compiled to WebAssembly, so you can play it right here in the browser.
         </p>
-        <p class="game-tags"><span>C</span><span>raylib</span><span>ENET</span></p>
-        <a class="btn btn-primary" href="tetorisu/index.html">play in browser</a>
-        <a class="btn" href="https://github.com/ChimerA1337/1v1-Tetris-Game-in-raylib" target="_blank" rel="noopener">view on github</a>
-      </article>
-
-      <article class="game-card">
-        <h2>N-Back Trainer</h2>
-        <p>
-          N-back memory training app built with React Native, Expo and TypeScript.
-          Visual, auditory and dual modes, customizable difficulty, persistent settings
-          and local SQLite score history — with responsive phone and tablet layouts.
-        </p>
-        <p class="game-tags"><span>React Native</span><span>Expo</span><span>TypeScript</span></p>
-        <a class="btn" href="https://github.com/ChimerA1337/N-Back-Game" target="_blank" rel="noopener">view on github</a>
-      </article>
-
-      <article class="game-card">
-        <h2>Stardew Animation Cancel</h2>
-        <p>
-          A small script that executes animation cancels in Stardew Valley using pynput.
-          Works on Windows, macOS and X11 Linux.
-        </p>
-        <p class="game-tags"><span>Python</span><span>pynput</span></p>
-        <a class="btn" href="https://github.com/ChimerA1337/Stardew-Valley-Animation-Cancel-Script" target="_blank" rel="noopener">view on github</a>
-      </article>
-
-      <article class="game-card game-card-empty">
-        <h2>more soon</h2>
-        <p>Future game projects will show up here.</p>
+        <p class="game-tags"><span>C</span><span>raylib</span><span>ENET</span><span>WebAssembly</span></p>
+        <div class="game-card-actions">
+          <a class="btn btn-primary btn-lg" href="tetorisu/index.html">» play in browser</a>
+          <a class="btn" href="https://github.com/ChimerA1337/1v1-Tetris-Game-in-raylib" target="_blank" rel="noopener">view on github</a>
+        </div>
       </article>
     </section>
   </main>

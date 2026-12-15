@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects — Tim Sergelstam</title>
+  <meta name="description" content="Software projects by Tim Sergelstam — apps, tools and scripts.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="main">
+      <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="games.html">games</a></li>
+        <li aria-current="page"><a href="projects.html" class="active">projects</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="page page-projects">
+    <h1>projects</h1>
+    <p class="page-intro">Apps, tools and scripts I've built. Games live on the <a href="games.html">games page</a>.</p>
+
+    <section class="game-grid" aria-label="featured projects">
+      <article class="game-card">
+        <h2>ClipVault</h2>
+        <p class="game-desc">
+          Tauri v2 desktop password manager that copies a stored account's password to
+          the clipboard with one click. The vault is always AES-256-GCM encrypted at
+          rest, with an optional master password on top. The clipboard auto-clears on a
+          timer, and there's a built-in password generator and themes. MVVM architecture.
+        </p>
+        <p class="game-tags"><span>Rust</span><span>Tauri v2</span><span>AES-256-GCM</span><span>MVVM</span></p>
+        <div class="game-card-actions">
+          <a class="btn" href="https://github.com/ChimerA1337/ClipVault" target="_blank" rel="noopener">view on github</a>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <h2>Webbshop</h2>
+        <p class="game-desc">
+          Webshop following the MVC three-layer architecture, written in Java with JSP
+          views and CSS styling. Data lives in a PostgreSQL database hosted on Supabase.
+        </p>
+        <p class="game-tags"><span>Java</span><span>JSP</span><span>PostgreSQL</span><span>MVC</span></p>
+        <div class="game-card-actions">
+          <a class="btn" href="https://github.com/ChimerA1337/Webbshop" target="_blank" rel="noopener">view on github</a>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <h2>WeatherApp</h2>
+        <p class="game-desc">
+          Cross-platform weather app in React Native (Expo SDK 58) and TypeScript.
+          Forecasts come from open-meteo and place search from Nominatim/OpenStreetMap
+          — no API keys needed. Results are cached locally with an offline fallback.
+        </p>
+        <p class="game-tags"><span>React Native</span><span>Expo</span><span>TypeScript</span></p>
+        <div class="game-card-actions">
+          <a class="btn" href="https://github.com/ChimerA1337/WeatherApp" target="_blank" rel="noopener">view on github</a>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <h2>Stardew Valley Animation Cancel</h2>
+        <p class="game-desc">
+          A small script that executes animation cancels in Stardew Valley using pynput.
+          Works on Windows, macOS and X11 Linux.
+        </p>
+        <p class="game-tags"><span>Python</span><span>pynput</span></p>
+        <div class="game-card-actions">
+          <a class="btn" href="https://github.com/ChimerA1337/Stardew-Valley-Animation-Cancel-Script" target="_blank" rel="noopener">view on github</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="github-section" aria-labelledby="github-heading">
+      <h2 id="github-heading" class="section-title">more on github</h2>
+      <ul class="repo-list">
+        <li>
+          <a href="https://github.com/ChimerA1337/N-Back-Game" target="_blank" rel="noopener">N-Back-Game</a>
+          — N-back memory training app in React Native/Expo/TypeScript with local SQLite score history.
+        </li>
+        <li>
+          <a href="https://github.com/ChimerA1337/MyPolybarSettings" target="_blank" rel="noopener">MyPolybarSettings</a>
+          — polybar configuration for i3 on Linux.
+        </li>
+        <li>
+          <a href="https://github.com/ChimerA1337/LearningFundamentalWebDev" target="_blank" rel="noopener">LearningFundamentalWebDev</a>
+          — small HTML/CSS/JS learning projects, live at
+          <a href="https://sillyrepo.timsergelstam.dev/" target="_blank" rel="noopener">sillyrepo.timsergelstam.dev</a>.
+        </li>
+      </ul>
+      <p class="github-more">…and everything else on <a href="https://github.com/ChimerA1337" target="_blank" rel="noopener">github.com/ChimerA1337</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Tim Sergelstam</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
