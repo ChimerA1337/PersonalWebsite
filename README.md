@@ -11,8 +11,13 @@ Personal website — plain static HTML/CSS, no build step.
 - `style.css` — shared styles
 - `tetorisu/` — playable 1v1 Tetris (WebAssembly build)
 
-## Deploying to InfinityFree
+## Deploying (Cloudflare Pages)
 
-1. Log in to the InfinityFree control panel and open the File Manager (or use an FTP client with your hosting credentials).
-2. Upload `index.html`, `about.html`, `games.html`, `projects.html`, `style.css` and the `tetorisu/` folder into the `htdocs` folder of your domain.
-3. Visit https://timsergelstam.dev/ — the site should be live immediately.
+The site is statically hosted on **Cloudflare Pages** — timsergelstam.dev is served
+by Cloudflare (check the `server: cloudflare` / `cf-ray` response headers). Pages is
+connected to this repository, so deploying is just a push:
+
+1. Commit your changes on the default branch (`vibe/personal-site-be8551`).
+2. `git push origin vibe/personal-site-be8551`
+3. Cloudflare Pages rebuilds and deploys automatically on push — no FTP, no control panel.
+4. Verify at https://timsergelstam.dev/ (hard-refresh; the CDN cache can lag a few seconds).
