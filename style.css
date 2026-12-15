@@ -9,6 +9,10 @@
   --accent-2: #79c0ff; /* secondary: blue (home / about) */
   --accent-3: #d2a8ff; /* tertiary: purple (games / featured) */
   --accent-glow: rgba(126, 231, 135, 0.35);
+  --gold: #d9a441;
+  --silver: #c8d2ff;
+  --bronze: #cd7f32;
+  --danger: #ff7b72;
   --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -464,6 +468,125 @@ main {
 .game-card .btn {
   align-self: flex-start;
   font-size: 0.85rem;
+}
+
+/* ---------- leaderboard page (tetorisu: anime-game panel, crest accents) ---------- */
+
+.page-leaderboard h1::before {
+  color: var(--gold);
+}
+
+.lb-panel {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg, var(--gold), var(--accent-3) 55%, var(--accent-2)) border-box;
+  box-shadow: 0 0 28px rgba(217, 164, 65, 0.10);
+}
+
+.lb-crest {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lb-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.lb-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.lb-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.lb-table tbody tr:hover {
+  background: rgba(210, 168, 255, 0.06);
+}
+
+.lb-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lb-col-rank {
+  width: 4.5rem;
+}
+
+.lb-col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.lb-badge-1 {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 10px rgba(217, 164, 65, 0.35);
+}
+
+.lb-badge-2 {
+  border-color: var(--silver);
+  color: var(--silver);
+}
+
+.lb-badge-3 {
+  border-color: var(--bronze);
+  color: var(--bronze);
+}
+
+.lb-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lb-elo {
+  color: var(--accent-3);
+  font-weight: 700;
+}
+
+.lb-state {
+  color: var(--muted);
+  padding: 1rem 0.25rem;
+}
+
+.lb-error {
+  color: var(--danger);
+}
+
+.lb-meta {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 /* ---------- footer ---------- */

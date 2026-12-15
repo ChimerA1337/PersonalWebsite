@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard — Tim Sergelstam</title>
+  <meta name="description" content="tetorisu ELO leaderboard — top ranked duelists of the 1v1 Tetris game.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="main">
+      <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="games.html">games</a></li>
+        <li aria-current="page"><a href="leaderboard.html" class="active">leaderboard</a></li>
+        <li><a href="projects.html">projects</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="page page-leaderboard">
+    <h1>tetorisu leaderboard</h1>
+    <p class="page-intro">
+      Top ranked duelists in <a href="games.html">tetorisu</a> (1v1 Tetris), by ELO.
+      Live from the game's Supabase backend — <a href="tetorisu/index.html">play a ranked duel</a> to get on the board.
+    </p>
+
+    <section class="lb-panel" aria-label="leaderboard">
+      <p class="lb-crest" aria-hidden="true">★ academy crest — season 1 ★</p>
+      <table class="lb-table">
+        <thead>
+          <tr><th class="lb-col-rank">rank</th><th>duelist</th><th class="lb-col-num">elo</th><th class="lb-col-num">w–l</th></tr>
+        </thead>
+        <tbody id="lb-body">
+          <tr id="lb-loading"><td colspan="4" class="lb-state">summoning the rankings…</td></tr>
+        </tbody>
+      </table>
+      <p id="lb-empty" class="lb-state" hidden>no ranked duelists yet — the academy awaits its first battle mage. <a href="tetorisu/index.html">claim rank #1</a></p>
+      <p id="lb-error" class="lb-state lb-error" hidden>could not reach the academy records (Supabase). Try again later.</p>
+      <p class="lb-meta">top 20 by ELO · updates live · accounts are created in-game after login</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Tim Sergelstam</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const SUPABASE_URL = "https://lafmxjtpnqrjmpfjejmn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_YG3k-PtTH8rYSf2kZIaA5Q_7lFuCrZk";
+    const LB_LIMIT = 20;
+
+    function lbSetState(loading, empty, error) {
+      document.getElementById('lb-loading').hidden = !loading;
+      document.getElementById('lb-empty').hidden = !empty;
+      document.getElementById('lb-error').hidden = !error;
+    }
+
+    function lbAddRow(body, rank, username, elo, wins, losses) {
+      const tr = document.createElement('tr');
+      if (rank <= 3) tr.className = 'lb-top-' + rank;
+      const tdRank = document.createElement('td');
+      tdRank.className = 'lb-col-rank';
+      const badge = document.createElement('span');
+      badge.className = 'lb-badge' + (rank <= 3 ? ' lb-badge-' + rank : '');
+      badge.textContent = rank <= 3 ? '★ ' + rank : String(rank);
+      tdRank.appendChild(badge);
+      const tdName = document.createElement('td');
+      tdName.className = 'lb-name';
+      tdName.textContent = username;
+      const tdElo = document.createElement('td');
+      tdElo.className = 'lb-col-num lb-elo';
+      tdElo.textContent = elo;
+      const tdWl = document.createElement('td');
+      tdWl.className = 'lb-col-num';
+      tdWl.textContent = wins + '–' + losses;
+      tr.appendChild(tdRank);
+      tr.appendChild(tdName);
+      tr.appendChild(tdElo);
+      tr.appendChild(tdWl);
+      body.appendChild(tr);
+    }
+
+    async function loadLeaderboard() {
+      const body = document.getElementById('lb-body');
+      lbSetState(true, false, false);
+      try {
+        const url = SUPABASE_URL + '/rest/v1/profiles?select=username,elo,wins,losses&order=elo.desc&limit=' + LB_LIMIT;
+        const resp = await fetch(url, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+            'Accept': 'application/json'
+          }
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const rows = await resp.json();
+        body.textContent = '';
+        if (!Array.isArray(rows) || rows.length === 0) {
+          lbSetState(false, true, false);
+          return;
+        }
+        rows.forEach(function (r, i) {
+          lbAddRow(body, i + 1, String(r.username ?? '?'), String(r.elo ?? 0), String(r.wins ?? 0), String(r.losses ?? 0));
+        });
+        lbSetState(false, false, false);
+      } catch (e) {
+        body.textContent = '';
+        lbSetState(false, false, true);
+      }
+    }
+
+    loadLeaderboard();
+  </script>
+</body>
+</html>

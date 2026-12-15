@@ -15,15 +15,17 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 BASE = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "about.html", "games.html", "projects.html"]
+PAGES = ["index.html", "about.html", "games.html", "leaderboard.html", "projects.html"]
 LINK_PAGES = PAGES + ["tetorisu/index.html"]
 BALANCE_HTML = PAGES + ["tetorisu/index.html", "tetorisu/out/tetorisu.html"]
 EXPECTED_ACTIVE = {
     "index.html": "home",
     "about.html": "about",
     "games.html": "games",
+    "leaderboard.html": "leaderboard",
     "projects.html": "projects",
 }
+NAV_LABELS = ["home", "about", "games", "leaderboard", "projects"]
 # (host, required path prefix); external links must match one of these
 WHITELIST = [("github.com", "/ChimerA1337"), ("sillyrepo.timsergelstam.dev", "")]
 
@@ -220,8 +222,8 @@ def test_structure():
                            nav_m.group(1))
         labels = [t.strip() for _, _, t in links]
         active = [t.strip() for _, a, t in links if a]
-        check(f"STRUCTURE {p}: nav has 4 links home/about/games/projects",
-              labels == ["home", "about", "games", "projects"], f"labels={labels}")
+        check(f"STRUCTURE {p}: nav has 5 links home/about/games/leaderboard/projects",
+              labels == NAV_LABELS, f"labels={labels}")
         check(f"STRUCTURE {p}: exactly one active link = {EXPECTED_ACTIVE[page]}",
               len(active) == 1 and active[0] == EXPECTED_ACTIVE[page],
               f"active={active}")
@@ -298,6 +300,32 @@ class BalanceChecker(HTMLParser):
             self.errors.append(f"stray </{tag}> at line {self.getpos()[0]}")
 
 
+def test_leaderboard():
+    html = (BASE / "leaderboard.html").read_text(encoding="utf-8")
+    check("LEADERBOARD: PostgREST profiles endpoint",
+          "/rest/v1/profiles" in html, "missing /rest/v1/profiles")
+    check("LEADERBOARD: orders by elo desc, limit 20",
+          "order=elo.desc" in html and "limit=" in html and "20" in html,
+          "query must rank top-20 by elo")
+    check("LEADERBOARD: select username,elo,wins,losses",
+          "select=username,elo,wins,losses" in html)
+    check("LEADERBOARD: supabase url is https",
+          'SUPABASE_URL = "https://' in html)
+    check("LEADERBOARD: only the public publishable key, never a secret",
+          "sb_publishable_" in html and "sb_secret" not in html
+          and "service_role" not in html)
+    check("LEADERBOARD: apikey + bearer headers sent",
+          "apikey" in html and "Authorization" in html and "Bearer" in html)
+    check("LEADERBOARD: graceful empty state + error state + loading row",
+          'id="lb-empty"' in html and 'id="lb-error"' in html and 'id="lb-loading"' in html)
+    check("LEADERBOARD: usernames rendered via textContent (no innerHTML injection)",
+          "textContent" in html and "innerHTML" not in html)
+    nav_m = re.search(r"<nav[^>]*>(.*?)</nav>", html, flags=re.S)
+    links = re.findall(r'<a href="([^"]+)"( class="active")?>([^<]+)</a>', nav_m.group(1))
+    check("LEADERBOARD: nav links all five pages",
+          [t.strip() for _, _, t in links] == NAV_LABELS)
+
+
 def test_html_balance():
     for page in BALANCE_HTML:
         c = BalanceChecker()
@@ -317,6 +345,7 @@ def main():
     test_sizing(rules)
     test_structure()
     test_links()
+    test_leaderboard()
     test_css_hygiene(raw, no_comments, rules)
     test_html_balance()
     failed = [r for r in RESULTS if not r[1]]

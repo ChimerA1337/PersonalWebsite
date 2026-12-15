@@ -7,6 +7,7 @@ Personal website — plain static HTML/CSS, no build step.
 - `index.html` — home
 - `about.html` — about
 - `games.html` — games (tetorisu, playable in the browser)
+- `leaderboard.html` — tetorisu ELO leaderboard (live from Supabase PostgREST)
 - `projects.html` — software projects (apps, tools, scripts)
 - `style.css` — shared styles
 - `tetorisu/` — playable 1v1 Tetris (WebAssembly build)
