@@ -33,10 +33,10 @@ else
   fail "style.css: box-sizing reset" "missing"
 fi
 
-if printf '%s' "$css" | grep -q 'minmax(0'; then
-  ok "style.css: minmax(0, ...) grid columns"
+if printf '%s' "$css" | grep -qE 'minmax\(([0-9]{3,})px'; then
+  ok "style.css: minmax(<min-px>, 1fr) grid columns"
 else
-  fail "style.css: minmax(0" "missing"
+  fail "style.css: minmax(<min-px>, 1fr)" "missing"
 fi
 
 wide=$(printf '%s\n' "$css" | grep -E '(^|[^a-zA-Z-])width:[[:space:]]*[0-9]{4,}px' || true)
