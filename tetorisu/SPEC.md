@@ -6,7 +6,7 @@ history; it is not repeated here.
 
 ## 1. Goal
 
-tetorisu is a competitive 1v1 guideline Tetris in C + raylib. Its **primary
+tetorisu is a competitive 1v1 guideline Tetorisu in C + raylib. Its **primary
 target is the browser**: the game must build to WebAssembly with emscripten and
 run embedded on the personal website at `timsergelstam.dev/tetorisu/`, where
 `tetorisu/index.html` redirects to `out/tetorisu.html`, which loads
@@ -88,7 +88,7 @@ Every change must keep ALL of these true. Each is mechanically checkable.
 
 ```bash
 # 1. native regression gate (model/view code shared with the wasm build)
-cd 1v1-Tetris-Game-in-raylib && bash test.bash    # 17582 checks, ASan/LSan clean
+cd 1v1-Tetorisu-Game-in-raylib && bash test.bash    # 17582 checks, ASan/LSan clean
 
 # 2. wasm build
 bash web/build-wasm.sh                            # -> out/tetorisu.{html,js,wasm,data}

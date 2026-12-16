@@ -10,7 +10,7 @@ Personal website — plain static HTML/CSS, no build step.
 - `leaderboard.html` — tetorisu ELO leaderboard (live from Supabase PostgREST, publishable key only)
 - `projects.html` — software projects (apps, tools, scripts)
 - `style.css` — shared styles
-- `tetorisu/` — playable 1v1 Tetris (WebAssembly build in `tetorisu/out/`)
+- `tetorisu/` — playable 1v1 Tetorisu (WebAssembly build in `tetorisu/out/`)
 - `assets/portraits/` — tetorisu character portraits, post-processed from `../assets/gen/` by `LLMTetris/tools/import_art.py` (512x768, <=256 KB, metadata stripped)
 
 tetorisu's art direction (anime battle-mage prompt library, palette, roster) lives in
