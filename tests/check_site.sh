@@ -46,6 +46,18 @@ else
   fail "style.css: oversized fixed width" "$wide"
 fi
 
+if [ -f CV.pdf ] && [ "$(head -c 5 CV.pdf)" = "%PDF-" ]; then
+  ok "CV.pdf: exists and is a valid PDF"
+else
+  fail "CV.pdf: missing or not a PDF" ""
+fi
+
+if grep -q '<embed src="CV.pdf"' about.html && grep -q 'class="cv-embed"' about.html; then
+  ok "about.html: CV.pdf embedded via .cv-embed"
+else
+  fail "about.html: CV.pdf embed" "missing"
+fi
+
 if [ "$FAILED" -eq 0 ]; then
   echo "== check_site.sh: all checks passed =="
   exit 0
