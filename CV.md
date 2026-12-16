@@ -9,7 +9,7 @@ Aspiring software developer studying Computer Engineering at KTH Royal Institute
 **KTH Royal Institute of Technology — Stockholm**
 Bachelor of Engineering in Computer Engineering · currently studying (planning M.Sc. in embedded systems)
 
-Relevant coursework: Algorithms & Data Structures · Operating Systems · Database Technology · Computer Networks · Microcontrollers · Distributed Information Systems · Embedded Systems & Mobile Apps · Discrete Mathematics · Multivariable Analysis
+Relevant coursework: Algorithms & Data Structures · Operating Systems · Database Technology · Computer Networks · Microcontrollers · Distributed Information Systems · Embedded Systems · Mobile Applications and Wireless Networks · Discrete Mathematics · Multivariable Analysis
 
 **CCNA v7 — Cisco** · October 2024 – present
 
