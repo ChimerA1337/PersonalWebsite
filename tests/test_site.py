@@ -27,7 +27,9 @@ EXPECTED_ACTIVE = {
 }
 NAV_LABELS = ["home", "about", "games", "leaderboard", "projects"]
 # (host, required path prefix); external links must match one of these
-WHITELIST = [("github.com", "/ChimerA1337"), ("sillyrepo.timsergelstam.dev", "")]
+WHITELIST = [("github.com", "/ChimerA1337"), ("sillyrepo.timsergelstam.dev", ""),
+             ("www.youtube.com", "/embed/"), ("www.linkedin.com", "/in/"),
+             ("profile.indeed.com", "")]
 
 RESULTS = []
 
