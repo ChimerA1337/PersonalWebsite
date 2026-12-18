@@ -183,10 +183,13 @@
     navLinks.classList.add('has-pill');
 
     function movePill(link) {
-      pill.style.left = link.offsetLeft + 'px';
-      pill.style.top = link.offsetTop + 'px';
-      pill.style.width = link.offsetWidth + 'px';
-      pill.style.height = link.offsetHeight + 'px';
+      /* rect-based: offsetLeft would be measured against the <li>, not the nav */
+      var pr = navLinks.getBoundingClientRect();
+      var r = link.getBoundingClientRect();
+      pill.style.left = (r.left - pr.left) + 'px';
+      pill.style.top = (r.top - pr.top) + 'px';
+      pill.style.width = r.width + 'px';
+      pill.style.height = r.height + 'px';
     }
 
     function refreshPill() {
@@ -197,6 +200,7 @@
     refreshPill();
     window.addEventListener('resize', refreshPill);
     window.addEventListener('load', refreshPill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshPill);
     navLinks.addEventListener('click', function (e) {
       var a = e.target.closest('a');
       if (a) movePill(a); /* the pill glides to the tapped link */
@@ -240,7 +244,7 @@
   /* ================= magnetic buttons ================= */
 
   if (finePointer && !reduced) {
-    var magSel = '.btn, .nav-links a, .theme-toggle, .nav-menu-btn, .heart-btn, .search-toggle, .carousel-nav button, .avatar-stack a';
+    var magSel = '.btn, .nav-links a, .theme-toggle, .nav-menu-btn, .heart-btn, .search-toggle, .carousel-nav button, .social-row a';
     document.querySelectorAll(magSel).forEach(function (el) {
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
@@ -304,8 +308,9 @@
         var vx = (e.clientX - state.lx) / dt;  /* px per ms */
         var vy = (e.clientY - state.ly) / dt;
         state.lx = e.clientX; state.ly = e.clientY; state.lt = now;
-        state.tx = Math.max(-9, Math.min(9, vx * 14));
-        state.ty = Math.max(-9, Math.min(9, -vy * 14));
+        /* gentle velocity tilt: small angles so it never feels seasick */
+        state.tx = Math.max(-3.5, Math.min(3.5, vx * 5));
+        state.ty = Math.max(-3.5, Math.min(3.5, -vy * 5));
         if (!state.active) { state.active = true; card.style.transition = 'none'; }
       });
       card.addEventListener('mouseleave', function () {
@@ -325,7 +330,7 @@
           continue;
         }
         s.el.style.transform =
-          'perspective(900px) rotateX(' + s.cy.toFixed(2) + 'deg) rotateY(' + s.cx.toFixed(2) + 'deg) translateY(-2px)';
+          'perspective(900px) rotateX(' + s.cy.toFixed(2) + 'deg) rotateY(' + s.cx.toFixed(2) + 'deg) translateY(-1px)';
       }
       requestAnimationFrame(tiltLoop);
     })();
@@ -539,7 +544,7 @@
         card.style.zIndex = String(10 - ap);
         card.style.transform =
           'translateX(calc(-50% + ' + (pos * 58) + '%)) translateZ(' + (-ap * 140) + 'px) rotateY(' + (-pos * 22) + 'deg) scale(' + (1 - ap * 0.08) + ')';
-        if (ap === 0) maxH = card.offsetHeight;
+        maxH = Math.max(maxH, card.offsetHeight); /* side cards can be taller than the active one */
       });
       if (maxH) grid.style.height = maxH + 'px';
       if (status && !searchInput.value.trim()) {

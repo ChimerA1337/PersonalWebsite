@@ -1222,7 +1222,23 @@ main {
   display: block;
   position: relative;
   perspective: 1400px;
+  overflow: hidden; /* cards may never bleed into the sections below */
   transition: height 0.45s var(--ease-out);
+}
+
+/* opaque panel under the carousel so sliding cards never show through */
+.github-section {
+  position: relative;
+  z-index: 5;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 1.75rem 1.5rem;
+  margin-top: 3rem;
+}
+
+.github-section .section-title {
+  margin-top: 1.5rem;
 }
 
 .game-grid.carousel-on .game-card {
@@ -1342,69 +1358,46 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- avatar fanout (about: find me) ---------- */
+/* ---------- social icon row (about: find me) ---------- */
 
-.avatar-stack {
+.social-row {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   padding: 0.35rem 0 0.9rem;
 }
 
-.avatar-stack a {
-  position: relative;
+.social-row a {
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--bg);
+  border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 0.78rem;
-  color: var(--accent-2);
-  margin-left: -0.7rem;
-  text-decoration: none;
-  transition: transform 0.32s var(--ease-spring), margin 0.32s var(--ease-spring);
-}
-
-.avatar-stack a:first-child {
-  margin-left: 0;
-}
-
-/* fanout on hover / keyboard focus */
-.avatar-stack:hover a,
-.avatar-stack:focus-within a {
-  margin-left: 0.4rem;
-}
-
-.avatar-stack:hover a:nth-child(1),
-.avatar-stack:focus-within a:nth-child(1) { transform: translateY(2px) rotate(-10deg); }
-.avatar-stack:hover a:nth-child(2),
-.avatar-stack:focus-within a:nth-child(2) { transform: translateY(-3px) rotate(-4deg); }
-.avatar-stack:hover a:nth-child(3),
-.avatar-stack:focus-within a:nth-child(3) { transform: translateY(-3px) rotate(4deg); }
-.avatar-stack:hover a:nth-child(4),
-.avatar-stack:focus-within a:nth-child(4) { transform: translateY(2px) rotate(10deg); }
-
-.avatar-stack a::after {
-  content: attr(data-label);
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 50%;
-  translate: -50% 0;
-  font-size: 0.65rem;
-  font-weight: 500;
   color: var(--muted);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
-  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.3s var(--ease-spring), color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.avatar-stack:hover a::after,
-.avatar-stack:focus-within a::after {
-  opacity: 1;
+.social-row a svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+.social-row a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px var(--shadow-tint);
+}
+
+.social-row a.social-cv {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-2);
 }
 
 .urgency-note {
