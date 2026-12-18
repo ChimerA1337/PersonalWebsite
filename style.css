@@ -887,11 +887,11 @@ main {
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
-    animation: vt-out 0.18s var(--ease-out);
+    animation: vt-out 0.14s var(--ease-out);
   }
 
   ::view-transition-new(root) {
-    animation: vt-in 0.26s var(--ease-out);
+    animation: vt-in 0.2s var(--ease-out);
   }
 }
 
@@ -1018,8 +1018,9 @@ main {
   border: 1px solid var(--accent);
   opacity: 0;
   pointer-events: none;
-  transition: left 0.35s var(--ease-spring), width 0.35s var(--ease-spring),
-              top 0.35s var(--ease-spring), height 0.35s var(--ease-spring), opacity 0.2s ease;
+  /* only transform/opacity animate — compositor-only, no layout thrash */
+  transition: transform 0.32s var(--ease-spring), opacity 0.2s ease;
+  will-change: transform;
 }
 
 .nav-links.has-pill .nav-pill {
@@ -1069,10 +1070,6 @@ main {
     display: block;
     padding: 0.4rem 0.6rem;
     border-radius: 6px;
-  }
-
-  .nav-links.has-pill .nav-pill {
-    height: 100%;
   }
 }
 

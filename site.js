@@ -183,13 +183,16 @@
     navLinks.classList.add('has-pill');
 
     function movePill(link) {
-      /* rect-based: offsetLeft would be measured against the <li>, not the nav */
+      /* rect-based: offsetLeft would be measured against the <li>, not the nav.
+         Wider, padded pill. Size snaps instantly; only the transform glides,
+         so the animation never touches layout. */
       var pr = navLinks.getBoundingClientRect();
       var r = link.getBoundingClientRect();
-      pill.style.left = (r.left - pr.left) + 'px';
-      pill.style.top = (r.top - pr.top) + 'px';
-      pill.style.width = r.width + 'px';
-      pill.style.height = r.height + 'px';
+      var x = r.left - pr.left - 9;
+      var y = r.top - pr.top - 4;
+      pill.style.width = (r.width + 18) + 'px';
+      pill.style.height = (r.height + 8) + 'px';
+      pill.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     }
 
     function refreshPill() {
@@ -254,7 +257,9 @@
   /* ================= magnetic buttons ================= */
 
   if (finePointer && !reduced) {
-    var magSel = '.btn, .nav-links a, .theme-toggle, .nav-menu-btn, .heart-btn, .search-toggle, .carousel-nav button, .social-row a';
+    /* nav links are deliberately excluded: the pill tracks their rect, so a
+       magnetic drift would make the pill chase a moving target and jank */
+    var magSel = '.btn, .theme-toggle, .nav-menu-btn, .heart-btn, .search-toggle, .carousel-nav button, .social-row a';
     document.querySelectorAll(magSel).forEach(function (el) {
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
