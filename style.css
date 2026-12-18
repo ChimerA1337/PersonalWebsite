@@ -1,19 +1,85 @@
+/* One hue everywhere (green, ~140deg): every accent shade below is the same
+   hue at a different lightness. The only exception is --danger (semantic red). */
 :root {
-  --bg: #0d1117;
-  --surface: #161b22;
-  --border: #30363d;
-  --border-strong: #484f58;
-  --text: #e6edf3;
-  --muted: #8b949e;
-  --accent: #7ee787;   /* primary: green */
-  --accent-2: #79c0ff; /* secondary: blue (home / about) */
-  --accent-3: #d2a8ff; /* tertiary: purple (games / featured) */
+  color-scheme: dark;
+  --bg: #0d120e;
+  --surface: #151c17;
+  --header-bg: rgba(21, 28, 23, 0.85);
+  --border: #2a352c;
+  --border-strong: #3d4a40;
+  --text: #e8f2ea;
+  --muted: #8fa396;
+  --accent: #7ee787;
+  --accent-2: #58d68d;
+  --accent-3: #b9f6ca;
+  --on-accent: #0b0f0c;
   --accent-glow: rgba(126, 231, 135, 0.35);
-  --gold: #d9a441;
-  --silver: #c8d2ff;
-  --bronze: #cd7f32;
+  --gold: #a5f0be;   /* rank shades: same hue, different lightness */
+  --silver: #cfe8d8;
+  --bronze: #6fbf8a;
   --danger: #ff7b72;
+  --grid-line: rgba(126, 231, 135, 0.05);
+  --glow-top: rgba(126, 231, 135, 0.08);
+  --shadow-tint: rgba(126, 231, 135, 0.12);
+  --shadow-ink: rgba(0, 0, 0, 0.35);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fill: 0;      /* button-to-progress fill, 0..1 (set inline by JS) */
+  --wx: 50%;      /* theme-wipe origin */
+  --wy: 0px;
   --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* light mode: same hue, darker shades for contrast on white */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f7f3;
+  --surface: #ffffff;
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --border: #d3e0d5;
+  --border-strong: #aec4b1;
+  --text: #15211a;
+  --muted: #4f6357;
+  --accent: #157a3c;
+  --accent-2: #1c9e4e;
+  --accent-3: #0e5c2f;
+  --on-accent: #ffffff;
+  --accent-glow: rgba(21, 122, 60, 0.30);
+  --gold: #157a3c;
+  --silver: #4f7d5f;
+  --bronze: #7ba088;
+  --danger: #c0392b;
+  --grid-line: rgba(21, 122, 60, 0.07);
+  --glow-top: rgba(21, 122, 60, 0.08);
+  --shadow-tint: rgba(21, 122, 60, 0.14);
+  --shadow-ink: rgba(21, 60, 33, 0.18);
+}
+
+/* no-JS fallback: follow the system when no explicit choice was made */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #f2f7f3;
+    --surface: #ffffff;
+    --header-bg: rgba(255, 255, 255, 0.85);
+    --border: #d3e0d5;
+    --border-strong: #aec4b1;
+    --text: #15211a;
+    --muted: #4f6357;
+    --accent: #157a3c;
+    --accent-2: #1c9e4e;
+    --accent-3: #0e5c2f;
+    --on-accent: #ffffff;
+    --accent-glow: rgba(21, 122, 60, 0.30);
+    --gold: #157a3c;
+    --silver: #4f7d5f;
+    --bronze: #7ba088;
+    --danger: #c0392b;
+    --grid-line: rgba(21, 122, 60, 0.07);
+    --glow-top: rgba(21, 122, 60, 0.08);
+    --shadow-tint: rgba(21, 122, 60, 0.14);
+    --shadow-ink: rgba(21, 60, 33, 0.18);
+  }
 }
 
 *,
@@ -22,13 +88,15 @@
   box-sizing: border-box;
 }
 
+/* nothing ever scrolls sideways */
 html {
-  color-scheme: dark;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -36,9 +104,18 @@ body {
   font-family: var(--mono);
   font-size: 16px;
   line-height: 1.6;
+  /* slashed zeros in all code-flavored text */
+  font-feature-settings: "zero" 1;
+  transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
 }
 
-/* subtle terminal backdrop: faint grid + soft green glow at the top */
+img,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* subtle terminal backdrop: faint grid + soft glow at the top (tinted to the hue) */
 body::before {
   content: "";
   position: fixed;
@@ -46,14 +123,23 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(126, 231, 135, 0.08), transparent 70%),
-    linear-gradient(rgba(230, 237, 243, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(230, 237, 243, 0.03) 1px, transparent 1px);
+    radial-gradient(ellipse 70% 45% at 50% -5%, var(--glow-top), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: auto, 44px 44px, 44px 44px;
 }
 
+/* highlights stick out: solid accent block, not a translucent wash */
 ::selection {
-  background: rgba(126, 231, 135, 0.25);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+mark {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 3px;
+  padding: 0 0.2em;
 }
 
 a {
@@ -65,7 +151,11 @@ a:hover {
   text-decoration: underline;
 }
 
+/* keep the focus ring on every interactive element */
 a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible,
 .btn:focus-visible {
   outline: 2px solid var(--accent-2);
   outline-offset: 2px;
@@ -79,9 +169,10 @@ a:focus-visible,
   top: 0;
   z-index: 10;
   border-bottom: 1px solid var(--border);
-  background: rgba(22, 27, 34, 0.85);
+  background: var(--header-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  transition: background-color 0.3s var(--ease-out);
 }
 
 .nav {
@@ -116,6 +207,12 @@ a:focus-visible,
   gap: 1.5rem;
   margin: 0;
   padding: 0;
+  position: relative;
+}
+
+.nav-links li {
+  position: relative;
+  z-index: 1;
 }
 
 .nav-links a {
@@ -159,6 +256,12 @@ main {
 
 .hero {
   padding: 4.5rem 0 2rem;
+  /* full screen, small-viewport safe: svh with a vh fallback */
+  min-height: calc(100vh - 12rem);
+  min-height: calc(100svh - 12rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .hero-greeting {
@@ -197,8 +300,19 @@ main {
 .hero-actions {
   display: flex;
   gap: 1rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* buttons stay on one line */
   margin-top: 2.25rem;
+}
+
+.hero-note {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hero-note strong {
+  color: var(--accent-2);
+  font-weight: 700;
 }
 
 /* ---------- buttons ---------- */
@@ -210,8 +324,10 @@ main {
   border-radius: 6px;
   color: var(--text);
   background: var(--surface);
-  transition: border-color 0.15s ease, color 0.15s ease,
-              background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap; /* buttons on one line */
+  will-change: transform;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out),
+              background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
 
 .btn:hover {
@@ -224,14 +340,44 @@ main {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0d1117;
+  color: var(--on-accent);
   font-weight: 700;
 }
 
 .btn-primary:hover {
-  color: #0d1117;
+  color: var(--on-accent);
   border-color: var(--accent);
-  box-shadow: 0 0 16px var(--accent-glow);
+  box-shadow: 0 0 16px var(--accent-glow), 0 6px 18px var(--shadow-tint);
+}
+
+/* button-to-progress / hold-to-confirm: fill driven by --fill (0..1) */
+.btn[data-progress] {
+  --fill: 0;
+  background-image: linear-gradient(var(--accent-glow), var(--accent-glow));
+  background-repeat: no-repeat;
+  background-size: calc(var(--fill) * 100%) 100%;
+  cursor: pointer;
+  font: inherit;
+}
+
+.btn[data-progress] .check-icon {
+  display: none;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+
+.btn[data-progress].is-done .check-icon {
+  display: inline-block;
+}
+
+.btn[data-progress].is-done .btn-label {
+  display: none;
+}
+
+.btn-sm {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
 }
 
 .btn-lg {
@@ -380,13 +526,15 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
 
 .game-card:hover {
   border-color: var(--border-strong);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  /* shadows tinted to the accent hue, not plain black */
+  box-shadow: 0 10px 28px var(--shadow-tint), 0 4px 10px var(--shadow-ink);
 }
 
 .game-card h2 {
@@ -411,13 +559,14 @@ main {
   border: 1px solid transparent;
   background:
     linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(120deg, var(--accent-3), var(--accent) 60%, var(--accent-2)) border-box;
-  box-shadow: 0 0 24px rgba(210, 168, 255, 0.08);
+    /* eased gradient: mid stops instead of a hard linear ramp */
+    linear-gradient(120deg, var(--accent-3) 0%, var(--accent) 38%, var(--accent-2) 62%, var(--accent) 100%) border-box;
+  box-shadow: 0 0 24px var(--shadow-tint);
 }
 
 .game-card-featured:hover {
   border: 1px solid transparent;
-  box-shadow: 0 0 32px rgba(126, 231, 135, 0.15), 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 32px var(--accent-glow), 0 10px 28px var(--shadow-tint), 0 4px 10px var(--shadow-ink);
 }
 
 .game-card-featured .featured-badge {
@@ -441,7 +590,7 @@ main {
 .game-card-actions {
   display: flex;
   gap: 0.75rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* buttons on one line */
 }
 
 .game-card-actions .btn {
@@ -465,7 +614,7 @@ main {
 }
 
 .game-card-featured .game-tags span {
-  border-color: rgba(210, 168, 255, 0.4);
+  border-color: var(--accent-glow);
 }
 
 .game-card .btn {
@@ -528,8 +677,8 @@ main {
   border-radius: 14px;
   background:
     linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(120deg, var(--gold), var(--accent-3) 55%, var(--accent-2)) border-box;
-  box-shadow: 0 0 28px rgba(217, 164, 65, 0.10);
+    linear-gradient(120deg, var(--gold) 0%, var(--accent-3) 45%, var(--accent-2) 75%, var(--gold) 100%) border-box;
+  box-shadow: 0 0 28px var(--shadow-tint);
 }
 
 .lb-crest {
@@ -556,9 +705,9 @@ main {
   border-bottom: 1px solid var(--border-strong);
 }
 
+/* fewer alignment lines: rows are separated by spacing, not borders */
 .lb-table td {
-  padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0.75rem;
 }
 
 .lb-table tbody tr {
@@ -566,11 +715,7 @@ main {
 }
 
 .lb-table tbody tr:hover {
-  background: rgba(210, 168, 255, 0.06);
-}
-
-.lb-table tbody tr:last-child td {
-  border-bottom: none;
+  background: var(--accent-glow);
 }
 
 .lb-col-rank {
@@ -596,7 +741,7 @@ main {
 .lb-badge-1 {
   border-color: var(--gold);
   color: var(--gold);
-  box-shadow: 0 0 10px rgba(217, 164, 65, 0.35);
+  box-shadow: 0 0 10px var(--accent-glow);
 }
 
 .lb-badge-2 {
@@ -637,11 +782,11 @@ main {
 /* ---------- footer ---------- */
 
 .site-footer {
-  border-top: 1px solid var(--border);
   padding: 1.5rem;
   text-align: center;
   color: var(--muted);
   font-size: 0.85rem;
+  font-weight: 500; /* no thin font on small text */
 }
 
 /* ---------- responsive ---------- */
@@ -652,9 +797,7 @@ main {
   }
 
   .nav {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+    flex-wrap: nowrap;
     padding: 0.9rem 1.25rem;
   }
 
@@ -664,6 +807,18 @@ main {
 
   .game-card-featured {
     padding: 1.5rem;
+  }
+
+  /* on small screens the action buttons keep one line but shrink to fit */
+  .hero-actions .btn,
+  .game-card-actions .btn,
+  .heart-btn {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .game-card-featured .game-card-actions {
+    flex-wrap: wrap; /* graceful fallback if three buttons cannot fit */
   }
 }
 
@@ -693,4 +848,649 @@ main {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;
+}
+
+/* ===================================================================
+   reel techniques — micro-interactions & design principles
+   (all animation is transform/opacity only, driven by rAF: 60fps)
+   =================================================================== */
+
+/* ---------- dark-mode wipe: circular reveal from the toggle ---------- */
+
+.theme-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  clip-path: circle(0px at var(--wx) var(--wy));
+}
+
+.theme-wipe.grow {
+  transition: clip-path 0.55s var(--ease-out);
+  clip-path: circle(150% at var(--wx) var(--wy));
+}
+
+.theme-wipe.fade {
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+/* ---------- theme toggle (squash on press) ---------- */
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  color: var(--text);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle-track {
+  display: block;
+  position: relative;
+  width: 2.3rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.theme-toggle-knob {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  translate: 0 -50%;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.58rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: left 0.25s var(--ease-spring), scale 0.18s var(--ease-spring);
+}
+
+/* toggle squash: the knob squishes while pressed */
+.theme-toggle:active .theme-toggle-knob,
+.theme-toggle-knob.squash {
+  scale: 1.35 0.62;
+}
+
+:root[data-theme="dark"] .theme-toggle-knob {
+  left: calc(100% - 0.95rem - 2px);
+}
+
+.nav-menu-btn {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 1rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  cursor: pointer;
+}
+
+.nav-menu-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- tap pill glide: active nav pill slides between links ---------- */
+
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: var(--accent-glow);
+  border: 1px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: left 0.35s var(--ease-spring), width 0.35s var(--ease-spring),
+              top 0.35s var(--ease-spring), height 0.35s var(--ease-spring), opacity 0.2s ease;
+}
+
+.nav-links.has-pill .nav-pill {
+  opacity: 1;
+}
+
+.nav-links.has-pill a.active::after {
+  content: none;
+}
+
+/* ---------- origin-aware menu (mobile): panel grows from the button ---------- */
+
+@media (max-width: 560px) {
+  .nav-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    right: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    min-width: 10rem;
+    padding: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px var(--shadow-ink);
+    transform-origin: top right; /* JS points this at the menu button */
+    transform: scale(0.5) translateY(-8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.24s var(--ease-spring), opacity 0.18s var(--ease-out);
+  }
+
+  .nav-links.open {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+  }
+
+  .nav-links.has-pill .nav-pill {
+    height: 100%;
+  }
+}
+
+/* ---------- toast stack ---------- */
+
+.toast-stack {
+  position: fixed;
+  top: 4.25rem;
+  right: 1rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  box-shadow: 0 10px 30px var(--shadow-ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  animation: toast-in 0.3s var(--ease-spring);
+}
+
+.toast.leaving {
+  animation: toast-out 0.25s var(--ease-out) forwards;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes toast-out {
+  to { transform: translateX(120%); opacity: 0; }
+}
+
+/* ---------- checkmark draw ---------- */
+
+.check-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+
+.check-icon path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+
+.check-icon.draw path {
+  animation: check-draw 0.4s var(--ease-out) forwards;
+}
+
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---------- number odometer ---------- */
+
+.odometer {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.odo-col {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.55s var(--ease-out);
+  will-change: transform;
+}
+
+.odo-strip span {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2;
+}
+
+/* ---------- skeleton handoff + fade overlaps as a group ---------- */
+
+.lb-fade {
+  transition: opacity 0.32s var(--ease-out);
+}
+
+.lb-fade.is-hidden {
+  opacity: 0;
+}
+
+.lb-skel td {
+  padding: 0.65rem 0.75rem;
+}
+
+.sk-bar {
+  display: block;
+  height: 0.9rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--border) 25%, var(--border-strong) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.2s linear infinite;
+}
+
+@keyframes sk-shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* ---------- search expand + projects toolbar ---------- */
+
+.projects-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+}
+
+.search-toggle,
+.carousel-nav button {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.search-toggle:hover,
+.carousel-nav button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* search expands from the icon */
+.search-input {
+  width: 0;
+  opacity: 0;
+  padding: 0;
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  transition: width 0.3s var(--ease-out), opacity 0.2s ease, padding 0.3s var(--ease-out), margin 0.3s var(--ease-out);
+}
+
+.search-box.open .search-input {
+  width: min(220px, 52vw);
+  opacity: 1;
+  padding: 0.3rem 0.2rem;
+  margin-left: 0.5rem;
+}
+
+.search-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin: 0;
+  min-height: 1.2em;
+  flex: 1;
+}
+
+.carousel-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---------- carousel depth (projects page, when not filtering) ---------- */
+
+.game-grid.carousel-on {
+  display: block;
+  position: relative;
+  perspective: 1400px;
+  transition: height 0.45s var(--ease-out);
+}
+
+.game-grid.carousel-on .game-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(560px, 94%);
+  transition: transform 0.5s var(--ease-out), opacity 0.5s var(--ease-out), box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  will-change: transform;
+}
+
+/* filtering falls back to the normal grid (delete-collapse animates cards) */
+.game-grid.filtering {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.game-grid.filtering .game-card {
+  transition: height 0.3s var(--ease-out), opacity 0.3s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+/* ---------- swipe actions (touch, grid mode) ---------- */
+
+.game-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.game-card.swiped .game-card-inner {
+  transform: translateX(-5.5rem);
+}
+
+.swipe-reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 5.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  border-radius: 0 8px 8px 0;
+}
+
+.swipe-reveal a {
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+/* ---------- liquid heart ---------- */
+
+.heart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.heart-btn:hover {
+  border-color: var(--accent);
+}
+
+.heart-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  overflow: visible;
+}
+
+.heart-btn .heart-path {
+  fill: transparent;
+  stroke: var(--muted);
+  stroke-width: 2;
+  transition: stroke 0.2s ease;
+}
+
+.heart-btn .heart-liquid {
+  fill: var(--accent);
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+}
+
+.heart-btn.liked .heart-path {
+  stroke: var(--accent);
+}
+
+/* liquid fill: rises with overshoot, like a blob filling the heart */
+.heart-btn.liked .heart-liquid {
+  animation: liquid-fill 0.6s var(--ease-spring) forwards;
+}
+
+@keyframes liquid-fill {
+  0% { transform: scaleY(0); }
+  55% { transform: scaleY(1.3); }
+  78% { transform: scaleY(0.88); }
+  100% { transform: scaleY(1); }
+}
+
+.heart-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- avatar fanout (about: find me) ---------- */
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0 0.9rem;
+}
+
+.avatar-stack a {
+  position: relative;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--accent-2);
+  margin-left: -0.7rem;
+  text-decoration: none;
+  transition: transform 0.32s var(--ease-spring), margin 0.32s var(--ease-spring);
+}
+
+.avatar-stack a:first-child {
+  margin-left: 0;
+}
+
+/* fanout on hover / keyboard focus */
+.avatar-stack:hover a,
+.avatar-stack:focus-within a {
+  margin-left: 0.4rem;
+}
+
+.avatar-stack:hover a:nth-child(1),
+.avatar-stack:focus-within a:nth-child(1) { transform: translateY(2px) rotate(-10deg); }
+.avatar-stack:hover a:nth-child(2),
+.avatar-stack:focus-within a:nth-child(2) { transform: translateY(-3px) rotate(-4deg); }
+.avatar-stack:hover a:nth-child(3),
+.avatar-stack:focus-within a:nth-child(3) { transform: translateY(-3px) rotate(4deg); }
+.avatar-stack:hover a:nth-child(4),
+.avatar-stack:focus-within a:nth-child(4) { transform: translateY(2px) rotate(10deg); }
+
+.avatar-stack a::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.avatar-stack:hover a::after,
+.avatar-stack:focus-within a::after {
+  opacity: 1;
+}
+
+.urgency-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin: 0.9rem 0 0;
+}
+
+.urgency-note strong {
+  color: var(--accent);
+}
+
+/* ---------- hanging quote marks ---------- */
+
+blockquote {
+  margin: 0.75rem 0 0;
+  padding-left: 0.2rem;
+  color: var(--muted);
+  hanging-punctuation: first;
+}
+
+blockquote p {
+  margin: 0;
+}
+
+/* quote marks hang outside the text block */
+blockquote p::before {
+  content: open-quote;
+  margin-left: -0.5em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+blockquote p::after {
+  content: close-quote;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------- particle portrait + drag lift (about photo) ---------- */
+
+.about-photo {
+  margin: 0.25rem 0 1.25rem;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.4s var(--ease-spring);
+  will-change: transform;
+  width: fit-content;
+}
+
+.about-photo.lifted {
+  transition: none;
+  cursor: grabbing;
+}
+
+.about-photo.lifted img,
+.about-photo.lifted canvas {
+  box-shadow: 0 18px 40px var(--shadow-ink);
+}
+
+.about-photo-img.photo-fallback-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.about-photo-canvas {
+  display: block;
+  width: 160px;
+  height: 160px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+/* ---------- no thin font on small text ---------- */
+
+.game-tags span,
+.featured-badge,
+.lb-crest,
+.lb-meta,
+.lb-table th,
+.github-more,
+.search-status,
+.site-footer {
+  font-weight: 500;
 }

@@ -4,20 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Leaderboard — Tim Sergelstam</title>
-  <meta name="description" content="tetorisu ELO leaderboard — top ranked duelists of the 1v1 Tetorisu game.">
+  <meta name="description" content="tetorisu ELO leaderboard — top ranked duelists of the 1v1 game, live from Supabase.">
+  <link rel="canonical" href="https://timsergelstam.dev/leaderboard">
+  <meta property="og:site_name" content="timsergelstam.dev">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="tetorisu leaderboard — Tim Sergelstam">
+  <meta property="og:description" content="Top ranked duelists of tetorisu, live from the game's Supabase backend.">
+  <meta property="og:url" content="https://timsergelstam.dev/leaderboard">
+  <meta property="og:image" content="https://timsergelstam.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="tetorisu leaderboard — Tim Sergelstam">
+  <meta name="twitter:description" content="Top ranked duelists of tetorisu, live from Supabase.">
+  <meta name="twitter:image" content="https://timsergelstam.dev/assets/og-image.png">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f7f3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d120e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('ts-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <nav class="nav" aria-label="main">
       <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
-      <ul class="nav-links">
+      <ul class="nav-links" id="nav-links">
         <li><a href="index.html">home</a></li>
         <li><a href="about.html">about</a></li>
         <li><a href="games.html">games</a></li>
         <li aria-current="page"><a href="leaderboard.html" class="active">leaderboard</a></li>
         <li><a href="projects.html">projects</a></li>
       </ul>
+      <div class="nav-controls">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="color theme: system" title="color theme: system">
+          <span class="theme-toggle-track"><span class="theme-toggle-knob" id="theme-knob">◐</span></span>
+        </button>
+        <button type="button" class="nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="open menu">☰</button>
+      </div>
     </nav>
   </header>
 
@@ -34,8 +60,12 @@
         <thead>
           <tr><th class="lb-col-rank">rank</th><th>duelist</th><th class="lb-col-num">elo</th><th class="lb-col-num">w–l</th></tr>
         </thead>
-        <tbody id="lb-body">
-          <tr id="lb-loading"><td colspan="4" class="lb-state">summoning the rankings…</td></tr>
+        <tbody id="lb-body" class="lb-fade">
+          <tr id="lb-loading" class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:9rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td></tr>
+          <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:7rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.4rem"></span></td></tr>
+          <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:8rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.8rem"></span></td></tr>
+          <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:6.4rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.2rem"></span></td></tr>
+          <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:7.6rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.6rem"></span></td></tr>
         </tbody>
       </table>
       <p id="lb-empty" class="lb-state" hidden>no ranked duelists yet — the academy awaits its first battle mage. <a href="tetorisu/index.html">claim rank #1</a></p>
@@ -56,6 +86,9 @@
     const LB_LIMIT = 20;
 
     function lbSetState(loading, empty, error) {
+      var body = document.getElementById('lb-body');
+      var skels = body.querySelectorAll('.lb-skel');
+      for (var i = 0; i < skels.length; i++) skels[i].hidden = !loading;
       document.getElementById('lb-loading').hidden = !loading;
       document.getElementById('lb-empty').hidden = !empty;
       document.getElementById('lb-error').hidden = !error;
@@ -76,6 +109,7 @@
       const tdElo = document.createElement('td');
       tdElo.className = 'lb-col-num lb-elo';
       tdElo.textContent = elo;
+      if (window.TS && window.TS.odometer) window.TS.odometer(tdElo, parseInt(elo, 10) || 0);
       const tdWl = document.createElement('td');
       tdWl.className = 'lb-col-num';
       tdWl.textContent = wins + '–' + losses;
@@ -100,22 +134,32 @@
         });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const rows = await resp.json();
-        body.textContent = '';
-        if (!Array.isArray(rows) || rows.length === 0) {
-          lbSetState(false, true, false);
-          return;
-        }
-        rows.forEach(function (r, i) {
-          lbAddRow(body, i + 1, String(r.username ?? '?'), String(r.elo ?? 0), String(r.wins ?? 0), String(r.losses ?? 0));
-        });
-        lbSetState(false, false, false);
+        /* skeleton handoff: fade the whole group out, swap, fade back in as a group */
+        body.classList.add('is-hidden');
+        setTimeout(function () {
+          body.textContent = '';
+          if (!Array.isArray(rows) || rows.length === 0) {
+            lbSetState(false, true, false);
+          } else {
+            rows.forEach(function (r, i) {
+              lbAddRow(body, i + 1, String(r.username ?? '?'), String(r.elo ?? 0), String(r.wins ?? 0), String(r.losses ?? 0));
+            });
+            lbSetState(false, false, false);
+          }
+          body.classList.remove('is-hidden');
+        }, 320);
       } catch (e) {
-        body.textContent = '';
-        lbSetState(false, false, true);
+        body.classList.add('is-hidden');
+        setTimeout(function () {
+          body.textContent = '';
+          lbSetState(false, false, true);
+          body.classList.remove('is-hidden');
+        }, 320);
       }
     }
 
     loadLeaderboard();
   </script>
+  <script src="site.js" defer></script>
 </body>
 </html>

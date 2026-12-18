@@ -4,26 +4,55 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — Tim Sergelstam</title>
-  <meta name="description" content="About Tim Sergelstam — software developer.">
+  <meta name="description" content="About Tim Sergelstam — software developer studying at KTH Stockholm.">
+  <link rel="canonical" href="https://timsergelstam.dev/about">
+  <meta property="og:site_name" content="timsergelstam.dev">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About — Tim Sergelstam">
+  <meta property="og:description" content="About Tim Sergelstam — software developer studying at KTH Stockholm.">
+  <meta property="og:url" content="https://timsergelstam.dev/about">
+  <meta property="og:image" content="https://timsergelstam.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="About — Tim Sergelstam">
+  <meta name="twitter:description" content="Software developer studying at KTH Stockholm.">
+  <meta name="twitter:image" content="https://timsergelstam.dev/assets/og-image.png">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f7f3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d120e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('ts-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <nav class="nav" aria-label="main">
       <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
-      <ul class="nav-links">
+      <ul class="nav-links" id="nav-links">
         <li><a href="index.html">home</a></li>
         <li aria-current="page"><a href="about.html" class="active">about</a></li>
         <li><a href="games.html">games</a></li>
         <li><a href="leaderboard.html">leaderboard</a></li>
         <li><a href="projects.html">projects</a></li>
       </ul>
+      <div class="nav-controls">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="color theme: system" title="color theme: system">
+          <span class="theme-toggle-track"><span class="theme-toggle-knob" id="theme-knob">◐</span></span>
+        </button>
+        <button type="button" class="nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="open menu">☰</button>
+      </div>
     </nav>
   </header>
 
   <main class="page page-about">
     <h1>about</h1>
-    <p class="about-photo"><img src="assets/tim.jpg" alt="Tim Sergelstam" loading="lazy"></p>
+    <p class="about-photo" id="about-photo">
+      <img class="about-photo-img" src="assets/tim.jpg" alt="Tim Sergelstam" loading="lazy">
+      <canvas id="particle-canvas" class="about-photo-canvas" width="160" height="160" hidden role="img" aria-label="animated particle portrait of Tim"></canvas>
+    </p>
 
     <section class="card">
       <h2>// who I am</h2>
@@ -46,6 +75,9 @@
         tell your agents and how to work with them, which can be done way better if you know how well structured
         software is built on a macro-level.
       </p>
+      <blockquote>
+        <p>The real value of an engineer is understanding design principles — why things are built the way they are.</p>
+      </blockquote>
     </section>
 
     <section class="card">
@@ -59,12 +91,25 @@
 
     <section class="card">
       <h2>// find me</h2>
+      <div class="avatar-stack">
+        <a href="cv.html" data-label="cv" aria-label="cv page">cv</a>
+        <a href="https://github.com/ChimerA1337" target="_blank" rel="noopener" data-label="github" aria-label="github profile">gh</a>
+        <a href="https://www.linkedin.com/in/tim-sergelstam-47a2042b7/" target="_blank" rel="noopener" data-label="linkedin" aria-label="linkedin profile">in</a>
+        <a href="https://profile.indeed.com/?hl=sv_SE&co=SE&from=gnav-homepage" target="_blank" rel="noopener" data-label="indeed" aria-label="indeed profile">id</a>
+      </div>
       <ul class="plain-list">
         <li><a href="cv.html">cv</a></li>
         <li><a href="https://github.com/ChimerA1337" target="_blank" rel="noopener">github.com/ChimerA1337</a></li>
         <li><a href="https://www.linkedin.com/in/tim-sergelstam-47a2042b7/" target="_blank" rel="noopener">linkedin — /in/tim-sergelstam-47a2042b7</a></li>
         <li><a href="https://profile.indeed.com/?hl=sv_SE&co=SE&from=gnav-homepage" target="_blank" rel="noopener">indeed profile</a></li>
       </ul>
+      <p style="margin: 0.9rem 0 0;">
+        <button type="button" class="btn" data-hold-copy="tim.sergelstam@gmail.com" data-progress>
+          <span class="btn-label">hold to copy email</span>
+          <svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        </button>
+      </p>
+      <p class="urgency-note"><strong>open to summer 2026 internships</strong> — deadlines move fast, reach out early.</p>
     </section>
 
     <section class="card">
@@ -72,7 +117,10 @@
       <div class="cv-embed">
         <embed src="CV.pdf" type="application/pdf">
       </div>
-      <p><a href="CV.pdf" download>download cv.pdf</a> · <a href="cv.html">view as page</a></p>
+      <p>
+        <a class="btn btn-sm" id="cv-download" href="CV.pdf" download data-progress><span class="btn-label">download cv.pdf</span><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></a>
+        · <a href="cv.html">view as page</a>
+      </p>
     </section>
   </main>
 
@@ -83,5 +131,6 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
+  <script src="site.js" defer></script>
 </body>
 </html>

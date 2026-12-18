@@ -29,7 +29,8 @@ NAV_LABELS = ["home", "about", "games", "leaderboard", "projects"]
 # (host, required path prefix); external links must match one of these
 WHITELIST = [("github.com", "/ChimerA1337"), ("sillyrepo.timsergelstam.dev", ""),
              ("www.youtube.com", "/embed/"), ("www.linkedin.com", "/in/"),
-             ("profile.indeed.com", "")]
+             ("profile.indeed.com", ""), ("timsergelstam.dev", ""),
+             ("fonts.googleapis.com", ""), ("fonts.gstatic.com", "")]
 
 RESULTS = []
 

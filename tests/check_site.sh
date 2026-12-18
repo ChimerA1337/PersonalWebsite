@@ -58,6 +58,41 @@ else
   fail "about.html: CV.pdf embed" "missing"
 fi
 
+# --- reel-technique guarantees ---
+
+if [ -f assets/og-image.png ] && head -c 8 assets/og-image.png | grep -q 'PNG'; then
+  ok "assets/og-image.png exists and is a PNG"
+else
+  fail "og-image" "assets/og-image.png missing or not a PNG"
+fi
+
+for page in index.html about.html games.html leaderboard.html projects.html cv.html; do
+  if grep -q 'property="og:image"' "$page" && grep -q 'name="twitter:card"' "$page" && grep -q 'rel="canonical"' "$page" && grep -q 'name="theme-color"' "$page"; then
+    ok "$page: og/twitter/canonical/theme-color meta present"
+  else
+    fail "$page: meta tags" "og:image / twitter:card / canonical / theme-color missing"
+  fi
+  if grep -q 'src="site.js"' "$page"; then
+    ok "$page: loads site.js"
+  else
+    fail "$page: site.js" "missing <script src=\"site.js\">"
+  fi
+done
+
+if [ -f site.js ]; then
+  ok "site.js exists"
+else
+  fail "site.js" "missing"
+fi
+
+for pat in 'overflow-x: clip' '100svh' 'font-feature-settings: "zero"' 'hanging-punctuation' 'perspective:' 'data-theme="light"'; do
+  if printf '%s' "$css" | grep -qF "$pat"; then
+    ok "style.css: contains $pat"
+  else
+    fail "style.css: $pat" "missing"
+  fi
+done
+
 if [ "$FAILED" -eq 0 ]; then
   echo "== check_site.sh: all checks passed =="
   exit 0

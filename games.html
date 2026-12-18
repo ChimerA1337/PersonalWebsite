@@ -4,20 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Games — Tim Sergelstam</title>
-  <meta name="description" content="Games Tim Sergelstam builds for fun.">
+  <meta name="description" content="Games Tim Sergelstam builds for fun — including tetorisu, playable in the browser.">
+  <link rel="canonical" href="https://timsergelstam.dev/games">
+  <meta property="og:site_name" content="timsergelstam.dev">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Games — Tim Sergelstam">
+  <meta property="og:description" content="Games Tim Sergelstam builds for fun — including tetorisu, playable in the browser.">
+  <meta property="og:url" content="https://timsergelstam.dev/games">
+  <meta property="og:image" content="https://timsergelstam.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Games — Tim Sergelstam">
+  <meta name="twitter:description" content="Games Tim Sergelstam builds for fun — tetorisu playable in the browser.">
+  <meta name="twitter:image" content="https://timsergelstam.dev/assets/og-image.png">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f7f3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d120e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('ts-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <nav class="nav" aria-label="main">
       <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
-      <ul class="nav-links">
+      <ul class="nav-links" id="nav-links">
         <li><a href="index.html">home</a></li>
         <li><a href="about.html">about</a></li>
         <li aria-current="page"><a href="games.html" class="active">games</a></li>
         <li><a href="leaderboard.html">leaderboard</a></li>
         <li><a href="projects.html">projects</a></li>
       </ul>
+      <div class="nav-controls">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="color theme: system" title="color theme: system">
+          <span class="theme-toggle-track"><span class="theme-toggle-knob" id="theme-knob">◐</span></span>
+        </button>
+        <button type="button" class="nav-menu-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="open menu">☰</button>
+      </div>
     </nav>
   </header>
 
@@ -43,6 +69,13 @@
           <a class="btn btn-primary btn-lg" href="tetorisu/index.html">» play in browser</a>
           <a class="btn" href="leaderboard.html">★ leaderboard</a>
           <a class="btn" href="https://github.com/ChimerA1337/1v1-Tetris-Game-in-raylib" target="_blank" rel="noopener">view on github</a>
+          <button type="button" class="heart-btn" id="heart-btn" aria-pressed="false" aria-label="like tetorisu">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="heart-liquid" d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/>
+              <path class="heart-path" d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/>
+            </svg>
+            <span class="heart-count" id="heart-count">0</span>
+          </button>
         </div>
       </article>
 
@@ -67,5 +100,6 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
+  <script src="site.js" defer></script>
 </body>
 </html>
