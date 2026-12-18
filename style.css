@@ -651,7 +651,7 @@ main {
   width: 136px;
   height: 136px;
   object-fit: cover;
-  object-position: 50% 18%; /* feature the face, crop the rest */
+  object-position: 50% 30%; /* center the round crop on the face */
   border-radius: 50%;
   border: 2px solid var(--accent);
   cursor: zoom-in;
