@@ -696,122 +696,26 @@
     carouselOn();
   }
 
-  /* ================= particle portrait (about photo) ================= */
+  /* ================= photo lightbox (about page) ================= */
 
-  var photoWrap = document.getElementById('about-photo');
-  var canvas = document.getElementById('particle-canvas');
-  if (photoWrap && canvas) {
-    var img = photoWrap.querySelector('img');
-
-    /* drag lift */
-    if (finePointer && !reduced && img) {
-      var dragging = false, sx = 0, sy = 0, cx = 0, cy = 0;
-      photoWrap.addEventListener('pointerdown', function (e) {
-        dragging = true;
-        sx = e.clientX - cx;
-        sy = e.clientY - cy;
-        photoWrap.classList.add('lifted');
-        try { photoWrap.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
-      });
-      photoWrap.addEventListener('pointermove', function (e) {
-        if (!dragging) return;
-        cx = e.clientX - sx;
-        cy = e.clientY - sy;
-        var rot = Math.max(-8, Math.min(8, cx * 0.05));
-        photoWrap.style.transform =
-          'translate(' + cx + 'px,' + cy + 'px) rotate(' + rot + 'deg) scale(1.06)';
-      });
-      function endDrag() {
-        if (!dragging) return;
-        dragging = false;
-        photoWrap.classList.remove('lifted');
-        photoWrap.style.transform = '';
-        cx = 0; cy = 0;
-      }
-      photoWrap.addEventListener('pointerup', endDrag);
-      photoWrap.addEventListener('pointercancel', endDrag);
+  var photoLink = document.getElementById('photo-link');
+  var lightbox = document.getElementById('lightbox');
+  if (photoLink && lightbox) {
+    photoLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      var lbImg = lightbox.querySelector('img');
+      if (lbImg) { lbImg.setAttribute('tabindex', '-1'); lbImg.focus(); }
+    });
+    function closeLightbox() {
+      lightbox.hidden = true;
+      document.body.style.overflow = '';
+      photoLink.focus();
     }
-
-    /* particles */
-    if (img && !reduced && window.HTMLCanvasElement) {
-      var image = new Image();
-      image.onload = function () {
-        var size = 160;
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = size * dpr;
-        canvas.height = size * dpr;
-        var off = document.createElement('canvas');
-        off.width = size;
-        off.height = size;
-        var octx = off.getContext('2d');
-        var scale = Math.max(size / image.width, size / image.height);
-        octx.drawImage(image,
-          (size - image.width * scale) / 2, (size - image.height * scale) / 2,
-          image.width * scale, image.height * scale);
-        var data;
-        try { data = octx.getImageData(0, 0, size, size).data; }
-        catch (err) { return; } /* tainted canvas: keep the plain photo */
-        var particles = [];
-        var gap = 3;
-        for (var y = 0; y < size; y += gap) {
-          for (var x = 0; x < size; x += gap) {
-            var idx = (y * size + x) * 4;
-            if (data[idx + 3] / 255 > 0.15) {
-              particles.push({
-                hx: x, hy: y, x: x, y: y, vx: 0, vy: 0,
-                r: Math.max(0.9, (data[idx] + data[idx + 1] + data[idx + 2]) / 3 / 255 * 2.4 + 0.6),
-                c: 'rgb(' + data[idx] + ',' + data[idx + 1] + ',' + data[idx + 2] + ')'
-              });
-            }
-          }
-        }
-        img.classList.add('photo-fallback-hidden');
-        canvas.hidden = false;
-        var ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-        var mouse = { x: -9999, y: -9999 };
-        var running = true, rafId = null;
-        function loop() {
-          rafId = null;
-          if (!running) return;
-          ctx.clearRect(0, 0, size, size);
-          for (var i = 0; i < particles.length; i++) {
-            var p = particles[i];
-            var dx = p.x - mouse.x, dy = p.y - mouse.y;
-            var d2 = dx * dx + dy * dy;
-            if (d2 < 3600) {
-              var d = Math.sqrt(d2) || 1;
-              var f = (60 - d) / 60 * 2.4;
-              p.vx += (dx / d) * f;
-              p.vy += (dy / d) * f;
-            }
-            p.vx += (p.hx - p.x) * 0.08;
-            p.vy += (p.hy - p.y) * 0.08;
-            p.vx *= 0.86;
-            p.vy *= 0.86;
-            p.x += p.vx;
-            p.y += p.vy;
-            ctx.fillStyle = p.c;
-            ctx.fillRect(p.x, p.y, p.r, p.r);
-          }
-          rafId = requestAnimationFrame(loop);
-        }
-        function kick() { if (rafId === null && running) rafId = requestAnimationFrame(loop); }
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(function (entries) {
-            running = entries[0].isIntersecting;
-            if (running) kick();
-          }, { threshold: 0.05 }).observe(canvas);
-        }
-        canvas.addEventListener('mousemove', function (e) {
-          var r = canvas.getBoundingClientRect();
-          mouse.x = e.clientX - r.left;
-          mouse.y = e.clientY - r.top;
-        });
-        canvas.addEventListener('mouseleave', function () { mouse.x = -9999; mouse.y = -9999; });
-        kick();
-      };
-      image.src = img.getAttribute('src');
-    }
+    lightbox.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+    });
   }
 })();

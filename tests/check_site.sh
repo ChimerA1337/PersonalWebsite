@@ -85,7 +85,7 @@ else
   fail "site.js" "missing"
 fi
 
-for pat in 'overflow-x: clip' '100svh' 'font-feature-settings: "zero"' 'hanging-punctuation' 'perspective:' 'data-theme="light"'; do
+for pat in 'overflow-x: clip' '100svh' 'font-feature-settings: "zero"' 'border-radius: 50%' 'perspective:' 'data-theme="light"'; do
   if printf '%s' "$css" | grep -qF "$pat"; then
     ok "style.css: contains $pat"
   else

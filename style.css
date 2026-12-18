@@ -304,16 +304,7 @@ main {
   margin-top: 2.25rem;
 }
 
-.hero-note {
-  margin: 1.25rem 0 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
 
-.hero-note strong {
-  color: var(--accent-2);
-  font-weight: 700;
-}
 
 /* ---------- buttons ---------- */
 
@@ -644,24 +635,57 @@ main {
   border: 0;
 }
 
-/* ---------- about page photo: small, gently floating at the top ---------- */
+/* ---------- about page photo: round, zoomed on the face, click for full ---------- */
 
 .about-photo {
   margin: 0.25rem 0 1.25rem;
 }
 
-.about-photo img {
-  display: block;
-  width: 96px;
-  height: auto;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  animation: about-photo-float 3.5s ease-in-out infinite;
+.about-photo-link {
+  display: inline-block;
+  border-radius: 50%;
 }
 
-@keyframes about-photo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+.about-photo-img {
+  display: block;
+  width: 136px;
+  height: 136px;
+  object-fit: cover;
+  object-position: 50% 18%; /* feature the face, crop the rest */
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  cursor: zoom-in;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.2s var(--ease-out);
+}
+
+.about-photo-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 26px var(--shadow-tint);
+}
+
+/* lightbox: click the photo to see the full picture */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(5, 8, 6, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  cursor: zoom-out;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox img {
+  max-width: min(90vw, 640px);
+  max-height: 85vh;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
 }
 
 /* ---------- leaderboard page (tetorisu: anime-game panel, crest accents) ---------- */
@@ -1400,80 +1424,7 @@ main {
   color: var(--accent-2);
 }
 
-.urgency-note {
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 500;
-  margin: 0.9rem 0 0;
-}
 
-.urgency-note strong {
-  color: var(--accent);
-}
-
-/* ---------- hanging quote marks ---------- */
-
-blockquote {
-  margin: 0.75rem 0 0;
-  padding-left: 0.2rem;
-  color: var(--muted);
-  hanging-punctuation: first;
-}
-
-blockquote p {
-  margin: 0;
-}
-
-/* quote marks hang outside the text block */
-blockquote p::before {
-  content: open-quote;
-  margin-left: -0.5em;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-blockquote p::after {
-  content: close-quote;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-/* ---------- particle portrait + drag lift (about photo) ---------- */
-
-.about-photo {
-  margin: 0.25rem 0 1.25rem;
-  touch-action: none;
-  cursor: grab;
-  transition: transform 0.4s var(--ease-spring);
-  will-change: transform;
-  width: fit-content;
-}
-
-.about-photo.lifted {
-  transition: none;
-  cursor: grabbing;
-}
-
-.about-photo.lifted img,
-.about-photo.lifted canvas {
-  box-shadow: 0 18px 40px var(--shadow-ink);
-}
-
-.about-photo-img.photo-fallback-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.about-photo-canvas {
-  display: block;
-  width: 160px;
-  height: 160px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-}
 
 /* ---------- no thin font on small text ---------- */
 
