@@ -88,7 +88,7 @@ Every change must keep ALL of these true. Each is mechanically checkable.
 
 ```bash
 # 1. native regression gate (model/view code shared with the wasm build)
-cd 1v1-Tetorisu-Game-in-raylib && bash test.bash    # 17582 checks, ASan/LSan clean
+cd 1v1-Tetris-Game-in-raylib && bash test.bash    # 17582 checks, ASan/LSan clean
 
 # 2. wasm build
 bash web/build-wasm.sh                            # -> out/tetorisu.{html,js,wasm,data}
