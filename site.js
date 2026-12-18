@@ -197,10 +197,20 @@
       if (a) movePill(a);
     }
 
-    refreshPill();
-    window.addEventListener('resize', refreshPill);
-    window.addEventListener('load', refreshPill);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshPill);
+    /* on page load / resize the pill must sit on the active link with NO
+       animation — only a click glides it (the page crossfades via
+       @view-transition, so the glide is never cut off by a reload flash) */
+    function snapPill() {
+      pill.style.transition = 'none';
+      refreshPill();
+      /* setTimeout, not rAF: rAF may never fire in background tabs */
+      window.setTimeout(function () { pill.style.transition = ''; }, 80);
+    }
+
+    snapPill();
+    window.addEventListener('resize', snapPill);
+    window.addEventListener('load', snapPill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapPill);
     navLinks.addEventListener('click', function (e) {
       var a = e.target.closest('a');
       if (a) movePill(a); /* the pill glides to the tapped link */
