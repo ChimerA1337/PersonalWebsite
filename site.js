@@ -55,6 +55,9 @@
     wipe.style.setProperty('--wy', (typeof y === 'number' ? y : 0) + 'px');
     wipe.style.background = WIPE_BG[effective] || '#000';
     document.body.appendChild(wipe);
+    /* commit the 0px start circle first: Firefox (and Zen) otherwise styles
+       the start and end in one pass and skips the transition */
+    void window.getComputedStyle(wipe).clipPath;
     requestAnimationFrame(function () {
       wipe.classList.add('grow');
       window.setTimeout(function () { doc.setAttribute('data-theme', effective); }, 260);
