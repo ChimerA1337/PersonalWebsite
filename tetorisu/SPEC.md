@@ -112,9 +112,10 @@ cd ../PersonalWebsite && python3 -m http.server 8000
   hard-refresh — CDN cache can lag a few seconds). No FTP/control panel.
 - **Game bundle refresh:** `bash web/build-wasm.sh` in the game repo, then
   `cp out/* ../PersonalWebsite/tetorisu/out/` and commit here.
-- **Pages on this site:** `leaderboard.html` (tetorisu top-20 ELO, live from
-  Supabase PostgREST `profiles?order=elo.desc&limit=20`, public publishable key
-  only) is linked from the nav on all pages and from the tetorisu card.
+- **Pages on this site:** the leaderboard section of the one-page `index.html`,
+  at `/leaderboard` (tetorisu top-20 ELO, live from Supabase PostgREST
+  `profiles?order=elo.desc&limit=20`, public publishable key only), is linked
+  from the nav and from the tetorisu card.
 - **Art pipeline:** generated art lands in `ProjectSpace/assets/gen/`; run
   `LLMTetris/tools/import_art.py` to post-process portraits into the game's
   `data/art/portraits/` (512x768, <=256 KB, metadata stripped) and mirror them
@@ -129,6 +130,6 @@ cd ../PersonalWebsite && python3 -m http.server 8000
   `tetorisu-<CODE>`. Accounts + ELO do exist now (Supabase, W-79/W-83/W-88:
   email+password or guest; ELO is client-trusted/rudimentary — see the NOTE in
   `LLMTetris/tools/supabase_schema.sql`), and the public top-20 leaderboard is
-  served from this site at `/leaderboard.html` (PostgREST, publishable key only).
+  served from this site at `/leaderboard` (PostgREST, publishable key only).
 - No persistence beyond `localStorage` (web) / `data/settings.txt` (native).
 - Native binary size, installers and release packaging are not goals.

@@ -4,11 +4,18 @@ Personal website — plain static HTML/CSS, no build step.
 
 ## Pages
 
-- `index.html` — home
-- `about.html` — about
-- `games.html` — games (tetorisu, playable in the browser)
-- `leaderboard.html` — tetorisu ELO leaderboard (live from Supabase PostgREST, publishable key only)
-- `projects.html` — software projects (apps, tools, scripts)
+The site is **one page**: home, about, games, leaderboard and projects are
+sections of `index.html`, each with a clean path (`/`, `/about`, `/games`,
+`/leaderboard`, `/projects`).
+
+- `index.html` — the one page (sections `#home`, `#about`, `#games`, `#leaderboard`, `#projects`)
+- `cv.html` — CV as a separate page (`/cv`)
+- `_redirects` — Cloudflare Pages rules: `/about` etc. are 200 rewrites to `/index.html`;
+  the old `/about.html` etc. 301 to the clean paths
+- `site.js` — shared interactions, the leaderboard fetch (Supabase PostgREST,
+  publishable key only) and the one-page router: nav clicks smooth-scroll and
+  `pushState`, scrolling by hand updates the URL with `replaceState`, back/forward
+  and deep links scroll to the section
 - `style.css` — shared styles
 - `tetorisu/` — playable 1v1 Tetorisu (WebAssembly build in `tetorisu/out/`)
 - `assets/portraits/` — tetorisu character portraits, post-processed from `../assets/gen/` by `LLMTetris/tools/import_art.py` (512x768, <=256 KB, metadata stripped)

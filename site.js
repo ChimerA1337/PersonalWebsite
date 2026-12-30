@@ -172,31 +172,32 @@
     requestAnimationFrame(step);
   }
 
-  /* expose for the leaderboard page's inline script */
   window.TS = { toast: toast, odometer: odometer };
 
   /* ================= tap pill glide (nav) ================= */
 
   var navLinks = document.getElementById('nav-links');
+  var pill = null;
+  var movePill = null;
   if (navLinks) {
-    var pill = document.createElement('span');
+    pill = document.createElement('span');
     pill.className = 'nav-pill';
     pill.setAttribute('aria-hidden', 'true');
     navLinks.insertBefore(pill, navLinks.firstChild);
     navLinks.classList.add('has-pill');
 
-    function movePill(link) {
-      /* rect-based: offsetLeft would be measured against the <li>, not the nav.
+    movePill = function (link) {
+      /* layout offsets (link inside its <li>, <li> inside the list), not
+         rects: rects would include the closed mobile menu's scale(0.5).
          Wider, padded pill. Size snaps instantly; only the transform glides,
          so the animation never touches layout. */
-      var pr = navLinks.getBoundingClientRect();
-      var r = link.getBoundingClientRect();
-      var x = r.left - pr.left - 9;
-      var y = r.top - pr.top - 4;
-      pill.style.width = (r.width + 18) + 'px';
-      pill.style.height = (r.height + 8) + 'px';
+      var li = link.parentElement;
+      var x = li.offsetLeft + link.offsetLeft - 9;
+      var y = li.offsetTop + link.offsetTop - 4;
+      pill.style.width = (link.offsetWidth + 18) + 'px';
+      pill.style.height = (link.offsetHeight + 8) + 'px';
       pill.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    }
+    };
 
     function refreshPill() {
       var a = navLinks.querySelector('a.active');
@@ -204,8 +205,7 @@
     }
 
     /* on page load / resize the pill must sit on the active link with NO
-       animation — only a click glides it (the page crossfades via
-       @view-transition, so the glide is never cut off by a reload flash) */
+       animation — clicks and the scroll-spy glide it */
     function snapPill() {
       pill.style.transition = 'none';
       refreshPill();
@@ -217,10 +217,20 @@
     window.addEventListener('resize', snapPill);
     window.addEventListener('load', snapPill);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapPill);
-    navLinks.addEventListener('click', function (e) {
-      var a = e.target.closest('a');
-      if (a) movePill(a); /* the pill glides to the tapped link */
-    });
+  }
+
+  /* mark one nav link active; the pill glides to it */
+  function setActiveNav(href) {
+    if (!navLinks) return;
+    var links = navLinks.querySelectorAll('a');
+    var hit = null;
+    for (var i = 0; i < links.length; i++) {
+      var on = links[i].getAttribute('href') === href;
+      links[i].classList.toggle('active', on);
+      if (on) { links[i].parentElement.setAttribute('aria-current', 'page'); hit = links[i]; }
+      else links[i].parentElement.removeAttribute('aria-current');
+    }
+    if (hit && pill) movePill(hit);
   }
 
   /* ================= origin-aware menu (mobile) ================= */
@@ -514,24 +524,13 @@
     var carNav = document.getElementById('carousel-nav');
     var cards = Array.prototype.slice.call(grid.querySelectorAll(':scope > .game-card'));
 
-    /* wrap card content so swipe-actions can slide it; add reveal layer */
+    /* wrap card content (flex column) — the card's actions are the normal
+       buttons inside it, the same on touch and desktop */
     cards.forEach(function (card) {
       var inner = document.createElement('div');
       inner.className = 'game-card-inner';
       while (card.firstChild) inner.appendChild(card.firstChild);
       card.appendChild(inner);
-      var action = card.querySelector('.game-card-actions a');
-      if (action && 'ontouchstart' in window) {
-        var layer = document.createElement('div');
-        layer.className = 'swipe-reveal';
-        var a = document.createElement('a');
-        a.href = action.getAttribute('href');
-        if (action.target) { a.target = action.target; a.rel = 'noopener'; }
-        a.textContent = 'open ↗';
-        a.setAttribute('aria-label', 'open ' + action.textContent.trim());
-        layer.appendChild(a);
-        card.appendChild(layer);
-      }
     });
 
     /* ---------- carousel depth ---------- */
@@ -619,32 +618,6 @@
       else if (dx < -50 && nextBtn) nextBtn.click();
     }, { passive: true });
 
-    /* ---------- swipe actions on cards (grid mode, touch) ---------- */
-
-    cards.forEach(function (card) {
-      if (!card.querySelector('.swipe-reveal')) return;
-      var sx = null;
-      card.addEventListener('touchstart', function (e) {
-        if (grid.classList.contains('carousel-on') && !grid.classList.contains('filtering')) return;
-        sx = e.changedTouches[0].clientX;
-      }, { passive: true });
-      card.addEventListener('touchmove', function (e) {
-        if (sx === null) return;
-        var dx = Math.min(0, e.changedTouches[0].clientX - sx);
-        if (dx < -8) card.classList.add('swiped');
-        else card.classList.remove('swiped');
-      }, { passive: true });
-      card.addEventListener('touchend', function () {
-        if (sx !== null) card.classList.remove('swiped');
-        sx = null;
-      }, { passive: true });
-    });
-    document.addEventListener('touchstart', function (e) {
-      document.querySelectorAll('.game-card.swiped').forEach(function (card) {
-        if (!card.contains(e.target)) card.classList.remove('swiped');
-      });
-    }, { passive: true });
-
     /* ---------- search ---------- */
 
     function setCardVisible(card, visible) {
@@ -714,7 +687,270 @@
     carouselOn();
   }
 
-  /* ================= photo lightbox (about page) ================= */
+  /* ================= leaderboard (live from Supabase PostgREST) ================= */
+
+  var lbBody = document.getElementById('lb-body');
+  if (lbBody) {
+    /* publishable (public) key only: row-level security guards the table */
+    var SUPABASE_URL = "https://lafmxjtpnqrjmpfjejmn.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_YG3k-PtTH8rYSf2kZIaA5Q_7lFuCrZk";
+    var LB_LIMIT = 20;
+
+    var lbSetState = function (loading, empty, error) {
+      var skels = lbBody.querySelectorAll('.lb-skel');
+      for (var i = 0; i < skels.length; i++) skels[i].hidden = !loading;
+      var loadingRow = document.getElementById('lb-loading');
+      if (loadingRow) loadingRow.hidden = !loading;
+      document.getElementById('lb-empty').hidden = !empty;
+      document.getElementById('lb-error').hidden = !error;
+    };
+
+    var lbAddRow = function (rank, username, elo, wins, losses) {
+      var tr = document.createElement('tr');
+      if (rank <= 3) tr.className = 'lb-top-' + rank;
+      var tdRank = document.createElement('td');
+      tdRank.className = 'lb-col-rank';
+      var badge = document.createElement('span');
+      badge.className = 'lb-badge' + (rank <= 3 ? ' lb-badge-' + rank : '');
+      badge.textContent = rank <= 3 ? '★ ' + rank : String(rank);
+      tdRank.appendChild(badge);
+      var tdName = document.createElement('td');
+      tdName.className = 'lb-name';
+      tdName.textContent = username; /* textContent: usernames are never parsed as HTML */
+      var tdElo = document.createElement('td');
+      tdElo.className = 'lb-col-num lb-elo';
+      tdElo.textContent = elo;
+      odometer(tdElo, parseInt(elo, 10) || 0);
+      var tdWl = document.createElement('td');
+      tdWl.className = 'lb-col-num';
+      tdWl.textContent = wins + '–' + losses;
+      tr.appendChild(tdRank);
+      tr.appendChild(tdName);
+      tr.appendChild(tdElo);
+      tr.appendChild(tdWl);
+      lbBody.appendChild(tr);
+    };
+
+    /* skeleton handoff: fade the whole group out, swap, fade back in as a group */
+    var lbSwap = function (fill) {
+      lbBody.classList.add('is-hidden');
+      window.setTimeout(function () {
+        lbBody.textContent = '';
+        fill();
+        lbBody.classList.remove('is-hidden');
+      }, 320);
+    };
+
+    lbSetState(true, false, false);
+    var lbUrl = SUPABASE_URL + '/rest/v1/profiles?select=username,elo,wins,losses&order=elo.desc&limit=' + LB_LIMIT;
+    fetch(lbUrl, {
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Accept': 'application/json'
+      }
+    })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (rows) {
+        lbSwap(function () {
+          if (!Array.isArray(rows) || rows.length === 0) {
+            lbSetState(false, true, false);
+            return;
+          }
+          rows.forEach(function (r, i) {
+            lbAddRow(i + 1, String(r.username ?? '?'), String(r.elo ?? 0), String(r.wins ?? 0), String(r.losses ?? 0));
+          });
+          lbSetState(false, false, false);
+        });
+      })
+      .catch(function () {
+        lbSwap(function () { lbSetState(false, false, true); });
+      });
+  }
+
+  /* ================= one-page router: clean paths <-> sections ================= */
+
+  /* Every section with data-route is a "page": /about, /games, ... are served
+     index.html by Cloudflare Pages (_redirects 200 rewrites). Nav clicks
+     smooth-scroll + pushState; scrolling by hand replaceState's (debounced);
+     back/forward and deep links scroll to the section for location.pathname. */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[data-route]'));
+  if (sections.length && window.history && history.pushState) {
+    var header = document.getElementById('site-header') || document.querySelector('.site-header');
+    var motionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var byRoute = {};
+    sections.forEach(function (sec) { byRoute[sec.getAttribute('data-route')] = sec; });
+
+    var headerH = function () { return header ? header.getBoundingClientRect().height : 0; };
+    var syncHeaderVar = function () { doc.style.setProperty('--header-h', Math.ceil(headerH()) + 'px'); };
+    syncHeaderVar();
+    window.addEventListener('resize', syncHeaderVar);
+
+    /* "/about", "/about/", "/about.html", "/index.html" -> a route key */
+    var normalize = function (path) {
+      var p = (path || '/').replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+      if (p.length > 1) p = p.replace(/\/+$/, '');
+      return p || '/';
+    };
+
+    var routeFromLocation = function () {
+      var r = normalize(location.pathname);
+      var h = location.hash.replace(/^#/, ''); /* /#about style anchors */
+      var el = h && document.getElementById(h);
+      if (r === '/' && el && el.hasAttribute('data-route')) return el.getAttribute('data-route');
+      return byRoute[r] ? r : '/';
+    };
+
+    var sectionTop = function (route) {
+      if (route === '/') return 0;
+      var sec = byRoute[route];
+      return Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY - headerH()));
+    };
+
+    var current = null;
+    var setCurrent = function (route) {
+      if (route === current) return;
+      current = route;
+      setActiveNav(route);
+      var t = byRoute[route].getAttribute('data-title');
+      if (t) document.title = t;
+    };
+
+    /* ---- programmatic scrolls lock the spy until they settle ---- */
+    var lockRoute = null, lockTimer = null, lastY = -1;
+    var unlock = function () {
+      lockRoute = null;
+      window.clearTimeout(lockTimer);
+    };
+    var settle = function () {
+      /* poll until the scroll stops: scrollend is not everywhere yet */
+      window.clearTimeout(lockTimer);
+      lockTimer = window.setTimeout(function () {
+        if (lockRoute === null) return;
+        if (window.scrollY !== lastY) { lastY = window.scrollY; settle(); return; }
+        /* late layout shifts (fonts, leaderboard rows) can move the target */
+        var want = sectionTop(lockRoute);
+        var maxY = document.documentElement.scrollHeight - window.innerHeight;
+        if (Math.abs(window.scrollY - Math.min(want, maxY)) > 2) window.scrollTo(0, want);
+        unlock();
+      }, 140);
+    };
+
+    var scrollToRoute = function (route, smooth) {
+      lockRoute = route;
+      lastY = -1;
+      setCurrent(route);
+      window.scrollTo({ top: sectionTop(route), behavior: smooth && !motionMQ.matches ? 'smooth' : 'auto' });
+      settle();
+      /* move focus for keyboard + screen-reader users, without a second jump */
+      var sec = byRoute[route];
+      var focusEl = route === '/' ? sec.querySelector('h1') : sec.querySelector('.page-title');
+      if (focusEl) {
+        focusEl.setAttribute('tabindex', '-1');
+        try { focusEl.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
+      }
+    };
+
+    /* any user scroll gesture hands control back to the spy */
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+      window.addEventListener(ev, function (e) {
+        if (ev === 'keydown' && e.key === 'Tab') return;
+        if (lockRoute !== null) unlock();
+        anchorUntil = 0;
+      }, { passive: true });
+    });
+
+    /* ---- scroll-spy: highlight on the next frame, URL after a pause ---- */
+    var spyFrame = null, urlTimer = null;
+    var routeInView = function () {
+      var line = headerH() + window.innerHeight * 0.3;
+      var docEl = document.documentElement;
+      if (window.scrollY + window.innerHeight >= docEl.scrollHeight - 2) {
+        return sections[sections.length - 1].getAttribute('data-route');
+      }
+      var hit = sections[0].getAttribute('data-route');
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= line) hit = sections[i].getAttribute('data-route');
+      }
+      return hit;
+    };
+    var writeUrl = function () {
+      if (current && normalize(location.pathname) !== current) {
+        history.replaceState({ route: current }, '', current + location.search);
+      }
+    };
+    window.addEventListener('scroll', function () {
+      if (lockRoute !== null) { settle(); return; }
+      if (spyFrame) return;
+      spyFrame = requestAnimationFrame(function () {
+        spyFrame = null;
+        setCurrent(routeInView());
+        window.clearTimeout(urlTimer);
+        urlTimer = window.setTimeout(writeUrl, 250);
+      });
+    }, { passive: true });
+
+    /* ---- clicks on links to a section path (nav, hero, in-text links) ---- */
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest('a[href]');
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      var url = new URL(a.getAttribute('href'), location.href);
+      if (url.origin !== location.origin) return;
+      var route = normalize(url.pathname);
+      if (!byRoute[route] || url.hash) return;
+      e.preventDefault();
+      if (normalize(location.pathname) !== route) {
+        history.pushState({ route: route }, '', route + url.search);
+      }
+      scrollToRoute(route, true);
+    });
+
+    /* canonicalise odd forms (/about/, /about.html, /#about) without a reload */
+    var cleanUrl = function (route) {
+      if (location.pathname !== route || location.hash) {
+        history.replaceState({ route: route }, '', route + location.search);
+      }
+    };
+
+    /* ---- back / forward (and same-page #section links) ---- */
+    window.addEventListener('popstate', function () {
+      /* a plain in-page anchor (the skip link's #main) is the browser's job */
+      var h = location.hash.replace(/^#/, '');
+      var el = h && document.getElementById(h);
+      if (el && !el.hasAttribute('data-route')) return;
+      var route = routeFromLocation();
+      cleanUrl(route);
+      scrollToRoute(route, true);
+    });
+
+    /* ---- deep link / refresh: open scrolled to the section ---- */
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    var initial = routeFromLocation();
+    cleanUrl(initial);
+    var anchorUntil = 0;
+    if (initial !== '/') {
+      scrollToRoute(initial, false);
+      /* keep the section pinned while fonts, the PDF embed and leaderboard
+         rows settle above it — until the user scrolls or 4 s pass */
+      anchorUntil = Date.now() + 4000;
+      var pin = function () {
+        if (Date.now() > anchorUntil || current !== initial) return;
+        var want = sectionTop(initial);
+        if (Math.abs(window.scrollY - want) > 2) { lockRoute = initial; window.scrollTo(0, want); settle(); }
+      };
+      if (window.ResizeObserver) new ResizeObserver(pin).observe(document.querySelector('main'));
+      window.addEventListener('load', pin);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(pin);
+    } else {
+      setCurrent('/');
+    }
+  }
+
+  /* ================= photo lightbox (about section) ================= */
 
   var photoLink = document.getElementById('photo-link');
   var lightbox = document.getElementById('lightbox');

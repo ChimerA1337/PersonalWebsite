@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tim Sergelstam</title>
-  <meta name="description" content="Personal website of Tim Sergelstam — software developer. Games, projects and CV.">
+  <meta name="description" content="Tim Sergelstam — software developer studying at KTH Stockholm. About, games (tetorisu, playable in the browser), the tetorisu leaderboard, projects and CV.">
   <link rel="canonical" href="https://timsergelstam.dev/">
   <meta property="og:site_name" content="timsergelstam.dev">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Tim Sergelstam — software developer">
-  <meta property="og:description" content="Personal website of Tim Sergelstam — software developer. Games, projects and CV.">
+  <meta property="og:description" content="Tim Sergelstam — software developer studying at KTH Stockholm. About, games, the tetorisu leaderboard, projects and CV.">
   <meta property="og:url" content="https://timsergelstam.dev/">
   <meta property="og:image" content="https://timsergelstam.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -25,18 +25,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <script>(function(){try{var t=localStorage.getItem('ts-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="site-header">
+  <a class="skip-link" href="#main">skip to content</a>
+  <header class="site-header" id="site-header">
     <nav class="nav" aria-label="main">
-      <a class="nav-brand" href="index.html">timsergelstam<span class="accent">.dev</span></a>
+      <a class="nav-brand" href="/">timsergelstam<span class="accent">.dev</span></a>
       <ul class="nav-links" id="nav-links">
-        <li aria-current="page"><a href="index.html" class="active">home</a></li>
-        <li><a href="about.html">about</a></li>
-        <li><a href="games.html">games</a></li>
-        <li><a href="leaderboard.html">leaderboard</a></li>
-        <li><a href="projects.html">projects</a></li>
+        <li aria-current="page"><a href="/" class="active">home</a></li>
+        <li><a href="/about">about</a></li>
+        <li><a href="/games">games</a></li>
+        <li><a href="/leaderboard">leaderboard</a></li>
+        <li><a href="/projects">projects</a></li>
       </ul>
       <div class="nav-controls">
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="color theme: system" title="color theme: system">
@@ -47,8 +48,8 @@
     </nav>
   </header>
 
-  <main>
-    <section class="hero">
+  <main id="main" class="onepage">
+    <section class="hero" id="home" data-route="/" data-title="Tim Sergelstam" aria-label="home">
       <p class="hero-greeting">// hello, I'm</p>
       <h1 data-decode>Tim Sergelstam</h1>
       <p class="hero-tagline">Aspiring Software Developer.</p>
@@ -57,9 +58,277 @@
         for fun on the side. This site is where I collect the things I make.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="projects.html">see my projects</a>
+        <a class="btn btn-primary" href="/projects">see my projects</a>
         <a class="btn" href="https://github.com/ChimerA1337" target="_blank" rel="noopener">github</a>
       </div>
+    </section>
+
+    <section class="page page-about" id="about" data-route="/about" data-title="About — Tim Sergelstam" aria-labelledby="about-title">
+      <h2 class="page-title" id="about-title">about</h2>
+      <p class="about-photo">
+        <a class="about-photo-link" href="/assets/tim.jpg" id="photo-link" aria-label="view full photo of Tim">
+          <img class="about-photo-img" src="/assets/tim.jpg" alt="Tim Sergelstam" loading="lazy">
+        </a>
+      </p>
+      <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="full photo of Tim">
+        <img src="/assets/tim.jpg" alt="Tim Sergelstam, full photo">
+      </div>
+
+      <section class="card">
+        <h3>// who I am</h3>
+        <p>
+          I'm Tim, an aspiring software developer. I am currently studying my bachelors in Software Development at
+          Kungliga Tekniska Högskolan (Royal Institute of Technology) in Stockholm, and I am planning on studying
+          embedded systems for my masters.
+        </p>
+        <p>
+          I have a wide skillset in both low and high level programming, having worked with assembly (mainly on a
+          RISC-V GD32VF103), C, Verilog; but also on the higher level with Java, JSP, SQL, NoSQL (MongoDB), C#,
+          React and Python (mainly for ML, so that would be TensorFlow and Keras). As proof of this, I have
+          linked various projects I've worked on in this website, ranging from apps, websites, video games,
+          and even machine learning for embedded systems.
+        </p>
+        <p>
+          Despite my abilities to write code with a fine tooth comb, I believe the true value of a software engineer
+          is their understanding of design principles, architecture and fundamentals of why and how things are built.
+          With the advent of AI coding tools, I believe what will be a highly valuable skill is understanding what to
+          tell your agents and how to work with them, which can be done way better if you know how well structured
+          software is built on a macro-level.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>// currently into</h3>
+        <ul class="plain-list">
+          <li>Software development (Rust/Tauri, Java, TypeScript)</li>
+          <li>Web development (HTML, CSS, JavaScript, TypeScript)</li>
+          <li>Game development as a hobby (C, raylib, React Native)</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h3>// find me</h3>
+        <div class="social-row">
+          <a href="https://github.com/ChimerA1337" target="_blank" rel="noopener" aria-label="github — ChimerA1337" title="github">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/tim-sergelstam-47a2042b7/" target="_blank" rel="noopener" aria-label="linkedin — tim-sergelstam-47a2042b7" title="linkedin">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </a>
+          <a href="https://profile.indeed.com/?hl=sv_SE&co=SE&from=gnav-homepage" target="_blank" rel="noopener" aria-label="indeed profile" title="indeed">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.566 21.5633v-8.762c.2553.0231.5009.0346.758.0346 1.2225 0 2.3739-.3206 3.3506-.8928v9.6182c0 .8219-.1957 1.4287-.5757 1.8338-.378.4033-.8808.6049-1.491.6049-.6007 0-1.0766-.2016-1.468-.6183-.3781-.4032-.5739-1.01-.5739-1.8184zM11.589.5659c2.5447-.8929 5.4424-.8449 7.6186.987.405.3687.8673.8334 1.0515 1.3806.2207.6913-.7695-.073-.9057-.167-.71-.4532-1.4182-.8334-2.2127-1.0946C12.8614.3873 8.8122 2.709 6.2945 6.315c-1.0516 1.5939-1.7367 3.2721-2.299 5.1174-.0614.2017-.1094.4647-.2207.6413-.1113.2036-.048-.5453-.048-.5702.0845-.7623.2438-1.4997.4414-2.237C5.3292 5.3375 7.897 2.0655 11.5891.5658zm4.9281 7.0587c0 1.6686-1.353 3.0224-3.0205 3.0224-1.6677 0-3.0186-1.3538-3.0186-3.0224 0-1.6687 1.351-3.0224 3.0186-3.0224 1.6676 0 3.0205 1.3518 3.0205 3.0224Z"/></svg>
+          </a>
+          <a href="/cv" class="social-cv" aria-label="cv page" title="cv">cv</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>// my cv</h3>
+        <div class="cv-embed">
+          <embed src="/CV.pdf" type="application/pdf">
+        </div>
+        <p>
+          <a class="btn btn-sm" id="cv-download" href="/CV.pdf" download data-progress><span class="btn-label">download cv.pdf</span><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></a>
+          · <a href="/cv">view as page</a>
+        </p>
+      </section>
+    </section>
+
+    <section class="page page-games" id="games" data-route="/games" data-title="Games — Tim Sergelstam" aria-labelledby="games-title">
+      <h2 class="page-title" id="games-title">games</h2>
+      <p class="page-intro">Games I build for fun. Software projects are further down, under <a href="/projects">projects</a>.</p>
+
+      <section class="game-grid" aria-label="games">
+        <article class="game-card game-card-featured">
+          <p class="featured-badge">★ featured project — playable in your browser</p>
+          <h3>tetorisu <span class="featured-sub">— 1v1 Tetorisu</span></h3>
+          <p class="game-desc">
+            Competitive 1v1 Tetorisu written in C using the raylib library, with networking
+            via ENET. Follows guideline Tetorisu rules: SRS rotation system and guideline
+            tetromino colors. Planned: characters with unique powers and abilities.
+            Compiled to WebAssembly, so you can play it right here in the browser.
+          </p>
+          <p class="game-tags"><span>C</span><span>raylib</span><span>ENET</span><span>WebAssembly</span></p>
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/IVx-jRDRcq8" title="tetorisu 1v1 game demo" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          </div>
+          <div class="game-card-actions">
+            <a class="btn btn-primary btn-lg" href="/tetorisu/">» play in browser</a>
+            <a class="btn" href="/leaderboard">★ leaderboard</a>
+            <a class="btn" href="https://github.com/ChimerA1337/1v1-Tetris-Game-in-raylib" target="_blank" rel="noopener">view on github</a>
+            <button type="button" class="heart-btn" id="heart-btn" aria-pressed="false" aria-label="like tetorisu">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="heart-liquid" d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/>
+                <path class="heart-path" d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/>
+              </svg>
+              <span class="heart-count" id="heart-count">0</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <h3>RealmOfTheTetrisGod <span class="featured-sub">— school project</span></h3>
+          <p class="game-desc">
+            A school-project tetorisu-style game with a twist: one player tries to crush
+            the other four players, who are little stickmen dodging the falling blocks.
+          </p>
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/KacjwNWfhv4" title="RealmOfTheTetrisGod trailer" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          </div>
+          <p class="game-tags"><span>C</span><span>SDL</span><span>school project</span><span>game</span></p>
+        </article>
+      </section>
+    </section>
+
+    <section class="page page-leaderboard" id="leaderboard" data-route="/leaderboard" data-title="Leaderboard — Tim Sergelstam" aria-labelledby="leaderboard-title">
+      <h2 class="page-title" id="leaderboard-title">tetorisu leaderboard</h2>
+      <p class="page-intro">
+        Top ranked duelists in <a href="/games">tetorisu</a> (1v1 Tetorisu), by ELO.
+        Live from the game's Supabase backend — <a href="/tetorisu/">play a ranked duel</a> to get on the board.
+      </p>
+
+      <section class="lb-panel" aria-label="leaderboard">
+        <p class="lb-crest" aria-hidden="true">★ academy crest — season 1 ★</p>
+        <table class="lb-table">
+          <thead>
+            <tr><th class="lb-col-rank">rank</th><th>duelist</th><th class="lb-col-num">elo</th><th class="lb-col-num">w–l</th></tr>
+          </thead>
+          <tbody id="lb-body" class="lb-fade">
+            <tr id="lb-loading" class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:9rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td></tr>
+            <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:7rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.4rem"></span></td></tr>
+            <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:8rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.8rem"></span></td></tr>
+            <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:6.4rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.2rem"></span></td></tr>
+            <tr class="lb-skel"><td><span class="sk-bar" style="width:2.6rem"></span></td><td><span class="sk-bar" style="width:7.6rem"></span></td><td><span class="sk-bar" style="width:4rem"></span></td><td><span class="sk-bar" style="width:3.6rem"></span></td></tr>
+          </tbody>
+        </table>
+        <p id="lb-empty" class="lb-state" hidden>no ranked duelists yet — the academy awaits its first battle mage. <a href="/tetorisu/">claim rank #1</a></p>
+        <p id="lb-error" class="lb-state lb-error" hidden>could not reach the academy records (Supabase). Try again later.</p>
+        <p class="lb-meta">top 20 by ELO · updates live · accounts are created in-game after login</p>
+      </section>
+    </section>
+
+    <section class="page page-projects" id="projects" data-route="/projects" data-title="Projects — Tim Sergelstam" aria-labelledby="projects-title">
+      <h2 class="page-title" id="projects-title">projects</h2>
+      <p class="page-intro">Apps, tools and scripts I've built. Games are further up, under <a href="/games">games</a>.</p>
+
+      <div class="projects-toolbar">
+        <div class="search-box" id="search-box">
+          <button type="button" class="search-toggle" id="search-toggle" aria-expanded="false" aria-controls="search-input" aria-label="search projects">⌕</button>
+          <input type="search" id="search-input" class="search-input" placeholder="filter projects…" aria-label="filter projects">
+        </div>
+        <p class="search-status" id="search-status" aria-live="polite"></p>
+        <div class="carousel-nav" id="carousel-nav">
+          <button type="button" id="car-prev" aria-label="previous project">‹</button>
+          <button type="button" id="car-next" aria-label="next project">›</button>
+        </div>
+      </div>
+
+      <section class="game-grid" id="projects-grid" aria-label="featured projects" tabindex="0">
+        <article class="game-card">
+          <h3>AuctionWebsite</h3>
+          <p class="game-desc">
+            Online auction web app in ASP.NET Core 8 (MVC) with Entity Framework Core and MySQL.
+            Users browse active auctions, place bids, and create or edit their own listings; registration
+            and login are handled by ASP.NET Core Identity, with AutoMapper for DTO mapping.
+          </p>
+          <p class="game-tags"><span>C#</span><span>ASP.NET Core 8</span><span>MVC</span><span>EF Core</span><span>MySQL</span><span>Identity</span></p>
+          <div class="game-card-actions">
+            <a class="btn" href="https://github.com/ChimerA1337/AuctionWebsite" target="_blank" rel="noopener">view on github</a>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <h3>Bad Apple on RISC-V</h3>
+          <p class="game-desc">
+            The classic Bad Apple!! shadow-art music video played back on a Longan Nano
+            (GD32VF103, RV32IMAC) dev board with its 160×80 color LCD — written in Assembly.
+          </p>
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/CgZOCMoXvgo" title="Bad Apple on RISC-V — demo" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          </div>
+          <p class="game-tags"><span>Assembly</span><span>RISC-V</span><span>GD32VF103</span><span>embedded</span></p>
+          <div class="game-card-actions">
+            <a class="btn" href="https://github.com/ChimerA1337/Bad-Apple-on-RISC-V" target="_blank" rel="noopener">view on github</a>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <h3>ClipVault</h3>
+          <p class="game-desc">
+            Tauri v2 desktop password manager that copies a stored account's password to
+            the clipboard with one click. The vault is always AES-256-GCM encrypted at
+            rest, with an optional master password on top. The clipboard auto-clears on a
+            timer, and there's a built-in password generator and themes. MVVM architecture.
+          </p>
+          <p class="game-tags"><span>Rust</span><span>Tauri v2</span><span>AES-256-GCM</span><span>MVVM</span></p>
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/uYcCdII48Xo" title="ClipVault demo" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          </div>
+          <div class="game-card-actions">
+            <a class="btn" href="https://github.com/ChimerA1337/ClipVault" target="_blank" rel="noopener">view on github</a>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <h3>Webbshop</h3>
+          <p class="game-desc">
+            Webshop following the MVC three-layer architecture, written in Java with JSP
+            views and CSS styling. Data lives in a PostgreSQL database hosted on Supabase.
+          </p>
+          <p class="game-tags"><span>Java</span><span>JSP</span><span>PostgreSQL</span><span>MVC</span></p>
+          <div class="game-card-actions">
+            <a class="btn" href="https://github.com/ChimerA1337/Webbshop" target="_blank" rel="noopener">view on github</a>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <h3>WeatherApp</h3>
+          <p class="game-desc">
+            Cross-platform weather app in React Native (Expo SDK 58) and TypeScript.
+            Forecasts come from open-meteo and place search from Nominatim/OpenStreetMap
+            — no API keys needed. Results are cached locally with an offline fallback.
+          </p>
+          <p class="game-tags"><span>React Native</span><span>Expo</span><span>TypeScript</span></p>
+          <div class="game-card-actions">
+            <a class="btn" href="https://github.com/ChimerA1337/WeatherApp" target="_blank" rel="noopener">view on github</a>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <h3>Stardew Valley Animation Cancel</h3>
+          <p class="game-desc">
+            A small script that executes animation cancels in Stardew Valley using pynput.
+            Works on Windows, macOS and X11 Linux.
+          </p>
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/jY188yvCqKI" title="Stardew Valley animation cancel script demo" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          </div>
+          <p class="game-tags"><span>Python</span><span>pynput</span></p>
+          <div class="game-card-actions">
+            <a class="btn" href="https://github.com/ChimerA1337/Stardew-Valley-Animation-Cancel-Script" target="_blank" rel="noopener">view on github</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="github-section" aria-labelledby="github-heading">
+        <h3 id="github-heading" class="section-title">more on github</h3>
+        <ul class="repo-list">
+          <li>
+            <a href="https://github.com/ChimerA1337/N-Back-Game" target="_blank" rel="noopener">N-Back-Game</a>
+            — N-back memory training app in React Native/Expo/TypeScript with local SQLite score history.
+          </li>
+          <li>
+            <a href="https://github.com/ChimerA1337/MyPolybarSettings" target="_blank" rel="noopener">MyPolybarSettings</a>
+            — polybar configuration for i3 on Linux.
+          </li>
+          <li>
+            <a href="https://github.com/ChimerA1337/LearningFundamentalWebDev" target="_blank" rel="noopener">LearningFundamentalWebDev</a>
+            — small HTML/CSS/JS learning projects, live at
+            <a href="https://sillyrepo.timsergelstam.dev/" target="_blank" rel="noopener">sillyrepo.timsergelstam.dev</a>.
+          </li>
+        </ul>
+        <p class="github-more">…and everything else on <a href="https://github.com/ChimerA1337" target="_blank" rel="noopener">github.com/ChimerA1337</a>.</p>
+      </section>
     </section>
   </main>
 
@@ -70,6 +339,6 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
-  <script src="site.js" defer></script>
+  <script src="/site.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,22 @@
+# Cloudflare Pages redirects — https://developers.cloudflare.com/pages/configuration/redirects/
+# The site is one page (index.html). Each nav item is a section with a clean
+# path; site.js scrolls to the section that matches location.pathname.
+# First matching rule wins; static rules only (limit: 2,000 static + 100 dynamic).
+
+# old multi-page URLs -> clean section paths (the *.html files no longer exist)
+/about.html        /about        301
+/games.html        /games        301
+/leaderboard.html  /leaderboard  301
+/projects.html     /projects     301
+
+# trailing-slash variants -> canonical clean path
+/about/            /about        301
+/games/            /games        301
+/leaderboard/      /leaderboard  301
+/projects/         /projects     301
+
+# clean section paths serve the single page; the URL in the address bar stays
+/about             /index.html   200
+/games             /index.html   200
+/leaderboard       /index.html   200
+/projects          /index.html   200

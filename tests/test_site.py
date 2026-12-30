@@ -15,17 +15,16 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 BASE = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "about.html", "games.html", "leaderboard.html", "projects.html"]
-LINK_PAGES = PAGES + ["tetorisu/index.html"]
-BALANCE_HTML = PAGES + ["tetorisu/index.html", "tetorisu/out/tetorisu.html"]
-EXPECTED_ACTIVE = {
-    "index.html": "home",
-    "about.html": "about",
-    "games.html": "games",
-    "leaderboard.html": "leaderboard",
-    "projects.html": "projects",
-}
+# one page: home, about, games, leaderboard and projects are sections of
+# index.html, reached at clean paths (/about ...) via _redirects 200 rewrites
+PAGES = ["index.html"]
+LINK_PAGES = PAGES + ["cv.html", "tetorisu/index.html"]
+BALANCE_HTML = PAGES + ["cv.html", "tetorisu/index.html", "tetorisu/out/tetorisu.html"]
+EXPECTED_ACTIVE = {"index.html": "home"}
 NAV_LABELS = ["home", "about", "games", "leaderboard", "projects"]
+SECTION_ROUTES = {"home": "/", "about": "/about", "games": "/games",
+                  "leaderboard": "/leaderboard", "projects": "/projects"}
+OLD_PAGES = ["about.html", "games.html", "leaderboard.html", "projects.html"]
 # (host, required path prefix); external links must match one of these
 WHITELIST = [("github.com", "/ChimerA1337"), ("sillyrepo.timsergelstam.dev", ""),
              ("www.youtube.com", "/embed/"), ("www.linkedin.com", "/in/"),
@@ -214,7 +213,7 @@ def test_structure():
         check(f"STRUCTURE {p}: viewport meta", 'name="viewport"' in html)
         check(f"STRUCTURE {p}: exactly one h1", len(re.findall(r"<h1[\s>]", html)) == 1,
               f"h1 count={len(re.findall(r'<h1[\\s>]', html))}")
-        check(f"STRUCTURE {p}: stylesheet link", 'href="style.css"' in html)
+        check(f"STRUCTURE {p}: stylesheet link", re.search(r'href="/?style\.css"', html) is not None)
         check(f"STRUCTURE {p}: footer year script",
               'id="year"' in html and "getElementById('year')" in html)
         nav_m = re.search(r"<nav[^>]*>(.*?)</nav>", html, flags=re.S)
@@ -232,6 +231,39 @@ def test_structure():
               f"active={active}")
 
 
+def load_redirects():
+    """[(source, destination, code)] from the Cloudflare Pages _redirects file."""
+    rules = []
+    path = BASE / "_redirects"
+    if not path.exists():
+        return rules
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            rules.append(tuple(line.split()))
+    return rules
+
+
+def resolve_internal(ref, base_dir):
+    """Where Cloudflare Pages would serve an internal ref from, or None."""
+    path = ref.split("#")[0].split("?")[0]
+    if not path:
+        return base_dir
+    if path.startswith("/"):
+        for rule in load_redirects():
+            if len(rule) == 3 and rule[0] == path and rule[2] == "200":
+                path = rule[1]
+                break
+        target = (BASE / path.lstrip("/")).resolve()
+    else:
+        target = (base_dir / path).resolve()
+    if target.is_dir():
+        target = target / "index.html"
+    elif not target.exists() and not target.suffix:
+        target = target.with_suffix(".html")  # Pages pretty URLs: /cv -> cv.html
+    return target if target.exists() else None
+
+
 def test_links():
     for page in LINK_PAGES:
         html = (BASE / page).read_text(encoding="utf-8")
@@ -239,7 +271,7 @@ def test_links():
         refs = re.findall(r'(?:href|src)="([^"]+)"', html)
         bad = []
         for ref in refs:
-            if ref.startswith(("#", "mailto:", "javascript:", "data:")):
+            if ref.startswith(("#", "mailto:", "tel:", "javascript:", "data:")):
                 continue
             if ref.startswith("http://"):
                 bad.append(f"insecure http:// link: {ref}")
@@ -248,10 +280,8 @@ def test_links():
                 if not any(u.netloc == h and u.path.startswith(pref)
                            for h, pref in WHITELIST):
                     bad.append(f"non-whitelisted external: {ref}")
-            else:
-                target = (base_dir / ref.split("#")[0].split("?")[0]).resolve()
-                if not target.exists():
-                    bad.append(f"missing internal target: {ref}")
+            elif resolve_internal(ref, base_dir) is None:
+                bad.append(f"missing internal target: {ref}")
         check(f"LINKS {page}: internal resolve + https whitelist", not bad,
               "; ".join(bad) if bad else f"{len(refs)} refs ok")
 
@@ -304,7 +334,9 @@ class BalanceChecker(HTMLParser):
 
 
 def test_leaderboard():
-    html = (BASE / "leaderboard.html").read_text(encoding="utf-8")
+    # the fetch lives in site.js, the markup in the index.html section
+    page = (BASE / "index.html").read_text(encoding="utf-8")
+    html = (BASE / "site.js").read_text(encoding="utf-8") + page
     check("LEADERBOARD: PostgREST profiles endpoint",
           "/rest/v1/profiles" in html, "missing /rest/v1/profiles")
     check("LEADERBOARD: orders by elo desc, limit 20",
@@ -314,6 +346,8 @@ def test_leaderboard():
           "select=username,elo,wins,losses" in html)
     check("LEADERBOARD: supabase url is https",
           'SUPABASE_URL = "https://' in html)
+    check("LEADERBOARD: section in index.html with table body",
+          'id="leaderboard"' in page and 'id="lb-body"' in page)
     check("LEADERBOARD: only the public publishable key, never a secret",
           "sb_publishable_" in html and "sb_secret" not in html
           and "service_role" not in html)
@@ -323,10 +357,69 @@ def test_leaderboard():
           'id="lb-empty"' in html and 'id="lb-error"' in html and 'id="lb-loading"' in html)
     check("LEADERBOARD: usernames rendered via textContent (no innerHTML injection)",
           "textContent" in html and "innerHTML" not in html)
+
+
+def test_onepage():
+    html = (BASE / "index.html").read_text(encoding="utf-8")
+    js = (BASE / "site.js").read_text(encoding="utf-8")
+    css = (BASE / "style.css").read_text(encoding="utf-8")
+    sections = dict(re.findall(r'<section[^>]*\bid="([\w-]+)"[^>]*\bdata-route="([^"]+)"', html))
+    check("ONEPAGE: index.html has a section per nav item with its clean path",
+          sections == SECTION_ROUTES, f"sections={sections}")
     nav_m = re.search(r"<nav[^>]*>(.*?)</nav>", html, flags=re.S)
-    links = re.findall(r'<a href="([^"]+)"( class="active")?>([^<]+)</a>', nav_m.group(1))
-    check("LEADERBOARD: nav links all five pages",
-          [t.strip() for _, _, t in links] == NAV_LABELS)
+    hrefs = dict((t.strip(), h) for h, _, t in
+                 re.findall(r'<a href="([^"]+)"( class="active")?>([^<]+)</a>', nav_m.group(1)))
+    check("ONEPAGE: nav hrefs are the clean section paths",
+          hrefs == SECTION_ROUTES, f"hrefs={hrefs}")
+    for sid in SECTION_ROUTES:
+        n = len(re.findall(rf'\bid="{sid}"', html))
+        check(f"ONEPAGE: id={sid} is unique", n == 1, f"count={n}")
+    left = [p for p in OLD_PAGES if (BASE / p).exists()]
+    check("ONEPAGE: old about/games/leaderboard/projects.html removed (no stale copies)",
+          not left, f"still present: {left}")
+    for marker in ('class="hero"', 'id="photo-link"', 'id="heart-btn"', 'id="lb-body"',
+                   'id="projects-grid"', 'class="github-section"'):
+        n = html.count(marker)
+        check(f"ONEPAGE: {marker} appears exactly once (no duplicated content)", n == 1, f"count={n}")
+    for need in ("history.pushState", "history.replaceState", "popstate",
+                 "prefers-reduced-motion", "scrollRestoration", "behavior:"):
+        check(f"ONEPAGE: site.js uses {need}", need in js)
+    check("ONEPAGE: sticky header offset on sections (scroll-margin-top)", "scroll-margin-top" in css)
+    # scroll-padding-top on the root makes Chromium jump when a control inside
+    # the sticky header (the mobile menu button) takes focus
+    check("ONEPAGE: no scroll-padding-top on the root", "scroll-padding-top" not in css)
+    check("ONEPAGE: no swipe-reveal bar over project cards",
+          "swipe-reveal" not in js and "swipe-reveal" not in css)
+    canon = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+    check("ONEPAGE: canonical is the site root", canon and canon.group(1) == "https://timsergelstam.dev/",
+          canon.group(1) if canon else "missing")
+
+
+def test_redirects():
+    path = BASE / "_redirects"
+    check("REDIRECTS: _redirects file at the site root", path.exists())
+    if not path.exists():
+        return
+    lines = [l for l in path.read_text(encoding="utf-8").splitlines()
+             if l.strip() and not l.strip().startswith("#")]
+    rules = load_redirects()
+    bad = [r for r in rules if len(r) != 3 or r[2] not in ("200", "301", "302", "303", "307", "308")
+           or not r[0].startswith("/")]
+    check("REDIRECTS: every rule is 'source destination code' with a valid code", not bad, f"bad={bad}")
+    check("REDIRECTS: within Cloudflare limits (<=2000 static, <=1000 chars/line)",
+          len(rules) <= 2000 and all(len(l) <= 1000 for l in lines), f"{len(rules)} rules")
+    check("REDIRECTS: no splats (static rules only)", not any("*" in r[0] for r in rules))
+    by_src = {}
+    for r in rules:
+        by_src.setdefault(r[0], r)  # first match wins
+    for route in ("/about", "/games", "/leaderboard", "/projects"):
+        r = by_src.get(route)
+        check(f"REDIRECTS: {route} -> /index.html 200 rewrite", r == (route, "/index.html", "200"), f"{r}")
+        r = by_src.get(route + ".html")
+        check(f"REDIRECTS: {route}.html -> {route} 301", r == (route + ".html", route, "301"), f"{r}")
+    for src, dst, code in rules:
+        if code == "200":
+            check(f"REDIRECTS: rewrite target {dst} exists", (BASE / dst.lstrip("/")).is_file())
 
 
 def test_html_balance():
@@ -349,6 +442,8 @@ def main():
     test_structure()
     test_links()
     test_leaderboard()
+    test_onepage()
+    test_redirects()
     test_css_hygiene(raw, no_comments, rules)
     test_html_balance()
     failed = [r for r in RESULTS if not r[1]]

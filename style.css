@@ -27,6 +27,7 @@
   --fill: 0;      /* button-to-progress fill, 0..1 (set inline by JS) */
   --wx: 50%;      /* theme-wipe origin */
   --wy: 0px;
+  --header-h: 4.5rem; /* sticky header height, measured by site.js */
   --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -376,27 +377,71 @@ main {
   font-size: 1rem;
 }
 
-/* ---------- inner pages ---------- */
+/* ---------- one-page sections (about, games, leaderboard, projects) ---------- */
 
-.page h1 {
-  margin: 0.5rem 0 0.75rem;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
+/* a nav jump puts the section's top edge right under the sticky header.
+   scroll-margin (not scroll-padding on <html>): it only offsets jumps to the
+   sections, so focusing a control inside the sticky header never scrolls
+   (--header-h is measured by site.js; the rem value is the no-JS fallback) */
+.hero,
+.page {
+  scroll-margin-top: var(--header-h);
 }
 
-.page h1::before {
+.page {
+  padding-top: 2.75rem;
+}
+
+.hero + .page,
+.page + .page {
+  margin-top: 2.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.page-title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.25;
+}
+
+.page-title::before {
   content: "// ";
 }
 
-.page-about h1::before {
+.page-about .page-title::before {
   color: var(--accent-2);
 }
 
-.page-games h1::before {
+.page-games .page-title::before {
   color: var(--accent-3);
 }
 
-.page-projects h1::before {
+.page-projects .page-title::before {
   color: var(--accent-2);
+}
+
+/* section titles take focus after a nav jump (for screen readers); they are
+   not controls, so no focus ring */
+.page-title:focus,
+.hero h1:focus {
+  outline: none;
+}
+
+/* keyboard users can jump past the nav */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 20;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 0.6rem;
 }
 
 .page-intro {
@@ -419,7 +464,7 @@ main {
   border-color: var(--border-strong);
 }
 
-.card h2 {
+.card h3 {
   font-size: 1.1rem;
   color: var(--accent-2);
   margin: 0 0 0.75rem;
@@ -503,7 +548,7 @@ main {
 
 .game-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
   margin-top: 2rem;
 }
@@ -528,7 +573,7 @@ main {
   box-shadow: 0 10px 28px var(--shadow-tint), 0 4px 10px var(--shadow-ink);
 }
 
-.game-card h2 {
+.game-card h3 {
   margin: 0;
   font-size: 1.25rem;
 }
@@ -568,7 +613,7 @@ main {
   color: var(--accent-3);
 }
 
-.game-card-featured h2 {
+.game-card-featured h3 {
   font-size: 1.6rem;
 }
 
@@ -690,7 +735,7 @@ main {
 
 /* ---------- leaderboard page (tetorisu: anime-game panel, crest accents) ---------- */
 
-.page-leaderboard h1::before {
+.page-leaderboard .page-title::before {
   color: var(--gold);
 }
 
@@ -781,6 +826,38 @@ main {
 .lb-name {
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.lb-badge,
+.lb-col-num {
+  white-space: nowrap;
+}
+
+/* phones: tighter panel and cells so rank, name, elo and w–l fit at 360px */
+@media (max-width: 560px) {
+  .lb-panel {
+    padding: 1.25rem 0.85rem;
+  }
+
+  .lb-crest {
+    letter-spacing: 0.08em;
+  }
+
+  .lb-table th,
+  .lb-table td,
+  .lb-skel td {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+
+  .lb-col-rank {
+    width: 3.6rem;
+  }
+
+  .lb-badge {
+    min-width: 0;
+    padding: 0.1rem 0.45rem;
+  }
 }
 
 .lb-elo {
@@ -1304,7 +1381,7 @@ main {
 /* filtering falls back to the normal grid (delete-collapse animates cards) */
 .game-grid.filtering {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -1312,7 +1389,7 @@ main {
   transition: height 0.3s var(--ease-out), opacity 0.3s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
 }
 
-/* ---------- swipe actions (touch, grid mode) ---------- */
+/* ---------- card content wrapper (site.js wraps each project card) ---------- */
 
 .game-card-inner {
   display: flex;
@@ -1320,31 +1397,6 @@ main {
   gap: 0.75rem;
   flex: 1;
   min-width: 0;
-  transition: transform 0.25s var(--ease-out);
-}
-
-.game-card.swiped .game-card-inner {
-  transform: translateX(-5.5rem);
-}
-
-.swipe-reveal {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 5.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent);
-  border-radius: 0 8px 8px 0;
-}
-
-.swipe-reveal a {
-  color: var(--on-accent);
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-decoration: none;
 }
 
 /* ---------- liquid heart ---------- */
