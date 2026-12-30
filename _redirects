@@ -15,8 +15,10 @@
 /leaderboard/      /leaderboard  301
 /projects/         /projects     301
 
-# clean section paths serve the single page; the URL in the address bar stays
-/about             /index.html   200
-/games             /index.html   200
-/leaderboard       /index.html   200
-/projects          /index.html   200
+# clean section paths serve the single page; the URL in the address bar stays.
+# The target is "/" (not /index.html): Pages answers /index.html with a
+# redirect to /, which turned these rewrites into 307s.
+/about  /  200
+/games  /  200
+/leaderboard  /  200
+/projects  /  200

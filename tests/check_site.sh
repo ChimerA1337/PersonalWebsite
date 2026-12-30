@@ -44,8 +44,8 @@ done
 
 if [ -f _redirects ]; then
   for p in about games leaderboard projects; do
-    if grep -qE "^/$p[[:space:]]+/index\.html[[:space:]]+200$" _redirects; then
-      ok "_redirects: /$p -> /index.html 200"
+    if grep -qE "^/$p[[:space:]]+/[[:space:]]+200$" _redirects; then
+      ok "_redirects: /$p -> / 200"
     else
       fail "_redirects: /$p rewrite" "missing"
     fi

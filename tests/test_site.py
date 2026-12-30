@@ -414,12 +414,13 @@ def test_redirects():
         by_src.setdefault(r[0], r)  # first match wins
     for route in ("/about", "/games", "/leaderboard", "/projects"):
         r = by_src.get(route)
-        check(f"REDIRECTS: {route} -> /index.html 200 rewrite", r == (route, "/index.html", "200"), f"{r}")
+        check(f"REDIRECTS: {route} -> / 200 rewrite", r == (route, "/", "200"), f"{r}")
         r = by_src.get(route + ".html")
         check(f"REDIRECTS: {route}.html -> {route} 301", r == (route + ".html", route, "301"), f"{r}")
     for src, dst, code in rules:
         if code == "200":
-            check(f"REDIRECTS: rewrite target {dst} exists", (BASE / dst.lstrip("/")).is_file())
+            target = BASE / (dst.lstrip("/") or "index.html")  # "/" serves index.html
+            check(f"REDIRECTS: rewrite target {dst} exists", target.is_file())
 
 
 def test_html_balance():
