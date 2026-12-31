@@ -22,7 +22,7 @@ Relevant coursework: Algorithms & Data Structures · Operating Systems · Databa
 ## Selected projects
 All at [github.com/ChimerA1337](https://github.com/ChimerA1337)
 
-- **Yomiya** — competitive 1v1 falling-block duel game in C + raylib with ENet networking and a WebAssembly browser build; Supabase login + ELO leaderboard, guest mode, lobby codes, bot personalities, SRS rotation, character abilities. Playable at <https://timsergelstam.dev/tetorisu/>.
+- **Yomiya** — competitive 1v1 falling-block duel game in C + raylib with ENet networking and a WebAssembly browser build; Supabase login + ELO leaderboard, guest mode, lobby codes, bot personalities, SRS rotation, character abilities. Playable at <https://timsergelstam.dev/yomiya/>.
 - **RealmOfTheTetrisGod** — school-project game in C + SDL: one player drops blocks to crush four stickmen dodging them.
 - **ClipVault** — Tauri v2 desktop password manager; AES-256-GCM encrypted vault at rest, optional master password, one-click clipboard copy with auto-clear, built-in generator, MVVM architecture.
 - **Webbshop** — Java/JSP webshop following MVC three-layer architecture, PostgreSQL on Supabase.

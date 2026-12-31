@@ -371,8 +371,12 @@
     var countEl = document.getElementById('heart-count');
     var liked = false, likes = 0;
     try {
-      liked = localStorage.getItem('tetorisu-liked') === '1';
-      likes = parseInt(localStorage.getItem('tetorisu-likes') || '0', 10) || 0;
+      // keys renamed with the game (tetorisu -> yomiya); old values carry over
+      var oldLiked = localStorage.getItem('tetorisu-liked'), oldLikes = localStorage.getItem('tetorisu-likes');
+      if (localStorage.getItem('yomiya-liked') === null && oldLiked !== null) localStorage.setItem('yomiya-liked', oldLiked);
+      if (localStorage.getItem('yomiya-likes') === null && oldLikes !== null) localStorage.setItem('yomiya-likes', oldLikes);
+      liked = localStorage.getItem('yomiya-liked') === '1';
+      likes = parseInt(localStorage.getItem('yomiya-likes') || '0', 10) || 0;
     } catch (e) { /* private mode */ }
     function renderHeart() {
       heart.classList.toggle('liked', liked);
@@ -386,8 +390,8 @@
       liked = !liked;
       likes = Math.max(0, likes + (liked ? 1 : -1));
       try {
-        localStorage.setItem('tetorisu-liked', liked ? '1' : '0');
-        localStorage.setItem('tetorisu-likes', String(likes));
+        localStorage.setItem('yomiya-liked', liked ? '1' : '0');
+        localStorage.setItem('yomiya-likes', String(likes));
       } catch (e) { /* ignore */ }
       renderHeart();
       if (liked) toast('thanks for the love — see you in the arena');

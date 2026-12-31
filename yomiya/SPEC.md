@@ -1,3 +1,5 @@
+> The game is now **Yomiya** and lives at `/yomiya/` (old `/tetorisu/` URLs 301 there). Build file names inside `out/` are still `tetorisu.*` until the game-side rebrand.
+
 # SPEC.md — tetorisu (WebAssembly-first)
 
 This file is the go-forward spec for the project. The previous living
@@ -8,8 +10,8 @@ history; it is not repeated here.
 
 tetorisu is a competitive 1v1 guideline Tetorisu in C + raylib. Its **primary
 target is the browser**: the game must build to WebAssembly with emscripten and
-run embedded on the personal website at `timsergelstam.dev/tetorisu/`, where
-`tetorisu/index.html` redirects to `out/tetorisu.html`, which loads
+run embedded on the personal website at `timsergelstam.dev/yomiya/`, where
+`yomiya/index.html` redirects to `out/tetorisu.html`, which loads
 `out/tetorisu.js` / `tetorisu.wasm` / `tetorisu.data` (plus
 `trystero-torrent.min.js` for online multiplayer). Native desktop builds
 (Linux / Windows / macOS) are **secondary**: keep them working if it is free,
@@ -25,9 +27,9 @@ Every change must keep ALL of these true. Each is mechanically checkable.
   `out/tetorisu.html`, `out/tetorisu.js`, `out/tetorisu.wasm`, `out/tetorisu.data`
   from `src/`. Check: the script exits 0 and produces all four files. The
   reference bundle currently shipped on the site lives at
-  `PersonalWebsite/tetorisu/out/`; refresh it by copying the new `out/*` there.
+  `PersonalWebsite/yomiya/out/`; refresh it by copying the new `out/*` there.
 - **HR-2 — Runs in the browser, embedded on the site.** Serve the
-  PersonalWebsite root (`python3 -m http.server`) and open `/tetorisu/`:
+  PersonalWebsite root (`python3 -m http.server`) and open `/yomiya/`:
   redirects to `out/tetorisu.html`; the fixed 1600×900 canvas is scaled to fit
   the viewport (`transform: scale(...)`, `overflow: hidden`, arrow/space
   keydown `preventDefault` so the page never scrolls); the main menu renders;
@@ -88,15 +90,15 @@ Every change must keep ALL of these true. Each is mechanically checkable.
 
 ```bash
 # 1. native regression gate (model/view code shared with the wasm build)
-cd 1v1-Tetris-Game-in-raylib && bash test.bash    # 17582 checks, ASan/LSan clean
+cd Yomiya && bash test.bash    # 17582 checks, ASan/LSan clean
 
 # 2. wasm build
 bash web/build-wasm.sh                            # -> out/tetorisu.{html,js,wasm,data}
-cp out/* ../PersonalWebsite/tetorisu/out/          # refresh the shipped bundle
+cp out/* ../PersonalWebsite/yomiya/out/          # refresh the shipped bundle
 
 # 3. serve the site and check in a browser (headless chromium/playwright works)
 cd ../PersonalWebsite && python3 -m http.server 8000
-# open http://localhost:8000/tetorisu/ and check:
+# open http://localhost:8000/yomiya/ and check:
 #   - redirects to out/tetorisu.html, menu renders, 0 console errors, no scroll
 #   - Play Solo -> Just me: play a few pieces
 #   - Play Solo -> Vs Bot: countdown, bot plays, garbage both ways
@@ -111,7 +113,7 @@ cd ../PersonalWebsite && python3 -m http.server 8000
   Pages rebuilds and deploys automatically (verify at https://timsergelstam.dev/,
   hard-refresh — CDN cache can lag a few seconds). No FTP/control panel.
 - **Game bundle refresh:** `bash web/build-wasm.sh` in the game repo, then
-  `cp out/* ../PersonalWebsite/tetorisu/out/` and commit here.
+  `cp out/* ../PersonalWebsite/yomiya/out/` and commit here.
 - **Pages on this site:** the leaderboard section of the one-page `index.html`,
   at `/leaderboard` (tetorisu top-20 ELO, live from Supabase PostgREST
   `profiles?order=elo.desc&limit=20`, public publishable key only), is linked

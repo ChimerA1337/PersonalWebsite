@@ -17,7 +17,7 @@ sections of `index.html`, each with a clean path (`/`, `/about`, `/games`,
   `pushState`, scrolling by hand updates the URL with `replaceState`, back/forward
   and deep links scroll to the section
 - `style.css` — shared styles
-- `tetorisu/` — playable 1v1 Tetorisu (WebAssembly build in `tetorisu/out/`)
+- `yomiya/` — playable Yomiya, the 1v1 falling-block duel (WebAssembly build in `yomiya/out/`; old `/tetorisu/` URLs redirect)
 - `assets/portraits/` — tetorisu character portraits, post-processed from `../assets/gen/` by `LLMTetris/tools/import_art.py` (512x768, <=256 KB, metadata stripped)
 
 tetorisu's art direction (anime battle-mage prompt library, palette, roster) lives in

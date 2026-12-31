@@ -18,8 +18,8 @@ BASE = Path(__file__).resolve().parent.parent
 # one page: home, about, games, leaderboard and projects are sections of
 # index.html, reached at clean paths (/about ...) via _redirects 200 rewrites
 PAGES = ["index.html"]
-LINK_PAGES = PAGES + ["cv.html", "tetorisu/index.html"]
-BALANCE_HTML = PAGES + ["cv.html", "tetorisu/index.html", "tetorisu/out/tetorisu.html"]
+LINK_PAGES = PAGES + ["cv.html", "yomiya/index.html"]
+BALANCE_HTML = PAGES + ["cv.html", "yomiya/index.html", "yomiya/out/tetorisu.html"]
 EXPECTED_ACTIVE = {"index.html": "home"}
 NAV_LABELS = ["home", "about", "games", "leaderboard", "projects"]
 SECTION_ROUTES = {"home": "/", "about": "/about", "games": "/games",

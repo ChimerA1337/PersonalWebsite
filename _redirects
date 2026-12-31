@@ -22,3 +22,11 @@
 /games  /  200
 /leaderboard  /  200
 /projects  /  200
+
+# the game was renamed tetorisu -> Yomiya: old links (and invite links with
+# ?room=CODE) keep working
+/tetorisu          /yomiya/          301
+/tetorisu/         /yomiya/          301
+/tetorisu/index.html          /yomiya/                 301
+/tetorisu/out/tetorisu.html   /yomiya/out/tetorisu.html  301
+/tetorisu/out/tetorisu        /yomiya/out/tetorisu.html  301
